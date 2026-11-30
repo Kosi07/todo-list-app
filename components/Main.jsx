@@ -6,6 +6,7 @@ import {
   Check, CheckCheck, Clock, Heart, ImagePlus, ImageIcon, Camera, RotateCcw, X, Flame, TriangleAlert, Info,
   SmilePlus,
 } from "lucide-react";
+import Toast from "./Toast";
 
 /* ───────────── data ───────────── */
 
@@ -191,7 +192,6 @@ function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReact, now }) {
           aria-label={`View proof for ${task.title}`}
           className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-black/5 shadow-sm transition active:scale-95 sm:h-16 sm:w-16"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={task.proof} alt="" className="h-full w-full object-cover" />
           <span className="absolute bottom-1 right-1 grid h-5 w-5 place-items-center rounded-md bg-black/55 text-white backdrop-blur">
             <ImageIcon className="h-3 w-3" />
@@ -374,26 +374,14 @@ function ProofSheet({ task, viewerIsOwner, onClose, onApprove, onRedo, onSimulat
   );
 }
 
-function Toast({ toast }) {
-  const icon = toast?.kind === "error" ? <TriangleAlert className="h-4 w-4" /> : toast?.kind === "info" ? <Info className="h-4 w-4" /> : <CheckCheck className="h-4 w-4" />;
-  return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
-      {toast && (
-        <div key={toast.id} className="flex animate-sheet items-center gap-2.5 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white shadow-xl">
-          {icon} {toast.text}
-        </div>
-      )}
-    </div>
-  );
-}
-
 /* ───────────── app ───────────── */
 
-export default function Tandem() {
+export default function Main() {
   const [tasks, setTasks] = useState(SEED);
   const [tab, setTab] = useState("you");
   const [sheet, setSheet] = useState(null); // { type: 'submit' | 'proof', id }
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState(null)
+  const [toastKind, setToastKind] = useState()
   const [streak] = useState(7);
   const [together, setTogether] = useState(12);
   const [now, setNow] = useState(null);
@@ -404,13 +392,10 @@ export default function Tandem() {
     return () => clearInterval(t);
   }, []);
 
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3200);
-    return () => clearTimeout(t);
-  }, [toast]);
-
-  const say = (text, kind = "success") => setToast({ id: Date.now(), text, kind });
+  const say = (text, kind = "success") => {
+    setToast(text)
+    setToastKind(kind)
+  }
   const patch = (id, p) => setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, ...p } : t)));
 
   const pct = (id) => {
@@ -450,8 +435,14 @@ export default function Tandem() {
     patch(t.id, { reactions: same ? others : [...others, { by: "you", emoji }] });
   };
 
+  const options = {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  }
+
   return (
-    <main className="relative mx-auto min-h-dvh max-w-2xl overflow-x-clip px-5 pb-24 pt-6 sm:px-8">
+    <main className="relative mx-auto lg:mx-0 min-h-dvh max-w-2xl overflow-x-clip px-5 pb-24 pt-6 sm:px-8">
 
       <header className="flex items-center justify-between lg:hidden">
         <div className="flex items-center gap-2.5">
@@ -459,7 +450,7 @@ export default function Tandem() {
             <ellipse cx="11" cy="14" rx="9" ry="11.5" stroke="#262521" strokeWidth="2.4" />
             <ellipse cx="22" cy="14" rx="9" ry="11.5" stroke="#C4562F" strokeWidth="2.4" />
           </svg>
-          <span className="font-display text-xl font-bold tracking-tight">Tandem</span>
+          <span className="font-display text-xl font-bold tracking-tight">Tackl</span>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2 text-sm font-semibold text-muted" title="Days in a row you both kept your promises">
           <Flame className="h-4 w-4 text-clay" /> {streak} day streak
@@ -467,7 +458,7 @@ export default function Tandem() {
       </header>
 
       <section className="mt-10">
-        <p className="text-sm text-muted">Thursday, October 22</p>
+        <p className="text-sm text-muted">{new Date().toLocaleDateString('en-US', options)}</p>
         <h1 className="mt-1.5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">Keep each other moving.</h1>
         <p className="mt-3 text-lg text-muted">Small promises. Shared progress.</p>
       </section>
@@ -498,7 +489,7 @@ export default function Tandem() {
               onClick={() => setTab(id)}
               className={`flex h-12 items-center justify-center gap-2.5 rounded-2xl font-display font-semibold transition ${active ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}
             >
-              {id === "you" ? "Your tasks" : "Maya’s tasks"}
+              {id === "you" ? "Yours" : "Maya’s"}
               <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold tabular-nums ${
                 active ? (id === "you" ? "bg-clay text-white" : "bg-plum text-white") : badge ? "bg-plum text-white" : "bg-black/[.07] text-muted"}`}
                 aria-label={`${open(id)} open${badge ? `, ${reviewCount} to review` : ""}`}
@@ -554,7 +545,10 @@ export default function Tandem() {
           onSimulate={(t, ok) => (ok ? approve(t) : redo(t, "Can you retake that one?"))}
         />
       )}
-      <Toast toast={toast} />
+      
+      {toast && 
+        <Toast toast={toast} setToast={setToast} icon={toastKind === 'error'? TriangleAlert : toastKind === "info" ? Info : CheckCheck} />
+      }
     </main>
   );
 }

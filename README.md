@@ -28,4 +28,7 @@ Design
 - Task suggestions the way Google does search suggestions and AI text suggestion and completion if u press tab
 
 ## To-Do
--- [ ] Notifying the inviter of a pair request using websocket
+-- [ ] Render notifications in home
+
+## Notes
+- Would like sth like a websocket connection where changes to notification state in the client affects db notifications and changes to db notifications affect notification state in client

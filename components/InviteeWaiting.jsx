@@ -37,11 +37,13 @@ function Person({ person, label, ring, align }) {
   );
 }
 
-export default function InviteeWaiting({user, inviter, pairExists}) {
+export default function InviteeWaiting({user, inviter, pairExists, notificationId}) {
   const [status, setStatus] = pairExists? useState('accepted') : useState("pending"); // "pending" | "accepted" | "cancelled"
   const accepted = status === "accepted"
   const ME = {name: user.name, avatar: user.image, handle: user.handle}
   const THEM = {name: inviter.name, avatar: inviter.image, handle: inviter.handle}
+
+  console.log(notificationId, 'NotificationId')
 
   // TODO: replace with real-time updates (websocket / SSE) or poll your API.
   useEffect(() => {
@@ -53,15 +55,24 @@ export default function InviteeWaiting({user, inviter, pairExists}) {
     return () => clearInterval(id);
   }, [status]);
 
-  const cancel = () => {
+  const cancel = async() => {
+    setStatus('cancelled')
     // TODO: await fetch("/api/pair/cancel", { method: "POST" });
-    setStatus("cancelled");
+    const response = await fetch('/api/pair/cancel', {
+      method: 'POST',
+      body: JSON.stringify({notificationId})
+    })
+
+    if(!response.ok){
+      setStatus(prev=>'pending')
+      alert('Failed to cancel pair request')
+    }
   };
 
   return (
     <main className="relative mx-auto min-h-dvh max-w-2xl overflow-x-clip px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
       <header className="flex items-center justify-between">
-        <Logo />
+        <a href='/home'><Logo /></a>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={user.image} alt={`${user.name}'s photo`} className="h-10 w-10 rounded-full object-cover ring-2 ring-line" />
       </header>

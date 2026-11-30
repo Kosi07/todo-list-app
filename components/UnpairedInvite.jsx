@@ -73,9 +73,6 @@ export default function UnpairedInvite({name, handle , profilePic}) {
 
   return (
     <main className="relative mx-auto min-h-screen max-w-2xl overflow-x-clip px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
-      <div aria-hidden className="pointer-events-none absolute -left-40 top-56 -z-10 h-80 w-80 rounded-full bg-[#F0E6D8]/70 blur-2xl" />
-      <div aria-hidden className="pointer-events-none absolute -right-44 top-136 -z-10 h-96 w-96 rounded-full bg-[#E9E4F2]/70 blur-2xl" />
-
       <header className="flex items-center justify-between">
         <Logo />
         {/* eslint-disable-next-line @next/next/no-img-element */}

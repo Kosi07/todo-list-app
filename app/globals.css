@@ -24,14 +24,11 @@
   @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
 }
 
-html { background: #F3F1EC; }
 body {
-  font-family: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+  background: #F3F1EC;
   color: #262521;
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
 }
-:focus-visible { outline: 2px solid #6A50B0; outline-offset: 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
