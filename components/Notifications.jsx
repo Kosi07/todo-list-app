@@ -122,7 +122,7 @@ const Notifications = ({notifications}) => {
         {type==='PAIR_REQUEST' &&
           <div>
             {/* get the senderName, senderImage and handle and */}
-            <div className='flex justify-between px-2'>
+            <div className='flex justify-between gap-4 px-2'>
               <div className='flex items-center gap-3 px-1 pt-1'>
                 <img src={notif.senderImage} alt='' className="h-9 w-9 rounded-full object-cover ring-2 ring-purple-500" />
                 <div>
@@ -172,8 +172,8 @@ const Notifications = ({notifications}) => {
 
         {notifications?
         <>
-          <div className={`mt-5 mb-10 block ${openNotif? 'lg:flex':'lg:block'} gap-2 justify-between `}>
-            <ul className=' mt-6 p-2 bg-white/40 rounded-4xl min-w-1/2 space-y-4'>
+          <div className='mt-5 mb-10'>
+            <ul className=' mt-6 p-2 bg-white/40 rounded-4xl space-y-4'>
               {notifications.map((notif)=> 
                 <li key={notif.id} >
                   <button onClick={()=>setNotifId(notif.id)}
@@ -194,35 +194,28 @@ const Notifications = ({notifications}) => {
 
                       <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-plum hidden lg:block" />
 
-                      {/* For phone */}
-                      <AnimatedChevron className='font-light w-5 h-5 lg:hidden' notifId={notifId} notif={notif} />
+                      <AnimatedChevron className='font-light w-6 h-6 lg:hidden text-plum' notifId={notifId} notif={notif} />
 
                     </div>
                   </button>
 
-                  {/* For phone */}
                   <div 
-                    className={`grid ${notif.id === notifId? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'} ${notif.id === notifId? 'pointer-events-auto opacity-100 translate-y-2': 'pointer-events-none opacity-0 translate-y-0'} duration-300 ease-out lg:hidden px-4 w-full`}
+                    className={`grid ${notif.id === notifId? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'} ${notif.id === notifId? 'pointer-events-auto opacity-100 translate-y-2': 'pointer-events-none opacity-0 translate-y-0'} duration-300 ease-out px-4 w-full`}
                   >
                     <SpecificNotification notif={notif} setNotifId={setNotifId} />
                   </div>
                 </li>)
               }
             </ul>
-            <div className='text-xs text-black/50 mt-6 mb-10 font-bold w-full text-center'>You're all caught up.</div>
 
-            {/* For Desktop */}
-            <div 
-              onClick={()=>setNotifId(null)}
-              className={`mt-6 p-2 ${openNotif? 'pointer-events-auto translate-x-0 opacity-100':'pointer-events-none translate-x-2 opacity-0'} hidden lg:block w-4/10 duration-400 ease-out`}
-            >
-              Specific notification {notifId}
-            </div>
+            
           </div>
         </>
         :
         <div className='text-black/50 font-bold w-full text-center'>Nothing to see here</div>
         }
+
+        <div className='text-xs text-black/50 mt-6 mb-10 font-bold w-full text-center'>You're all caught up.</div>
 
         {toast && 
           <Toast toast={toast} setToast={setToast} iconColor={toastKind === 'success' && 'text-green-500'} icon={toastKind === 'error'? TriangleAlert : toastKind === "info" ? Info : Check} />
