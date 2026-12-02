@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, Flame, X } from "lucide-react"
+import { Check, Flame, Info, TriangleAlert, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import Toast from "./Toast";
 import { useRouter } from "next/navigation";
@@ -134,7 +134,7 @@ const Notifications = ({notifications}) => {
               <div className='flex gap-6 items-end'>
                 <button onClick={ ()=>{acceptPairRequest(notif.id); setNotifId(null)} } className='flex'>Accept <Check className='text-green-600' /> </button>
 
-                <button onClick={ async()=>{setNotifId(null); await fetch('/api/notifications', {method: 'DELETE', body: JSON.stringify(notif.id)}); router.refresh();} } className='flex'>Ignore <X className='text-red-400' /> </button>
+                <button onClick={ async()=>{setNotifId(null); await fetch('/api/notifications', {method: 'DELETE', body: JSON.stringify(notif.id)}).then(res => res.ok && router.refresh())} } className='flex'>Ignore <X className='text-red-400' /> </button>
               </div>
             </div>
           </div>
@@ -152,9 +152,10 @@ const Notifications = ({notifications}) => {
     if(response.ok){
       setToast('Pair request accepted!')
       setToastKind('success')
+      router.refresh()
     }
     else{
-      setToast('Pair request failed')
+      response.json().then(data => setToast(data.error))
       setToastKind('error')
     }
   }

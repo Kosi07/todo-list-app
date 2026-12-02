@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Check, CircleUserRound, Copy, Heart, Link2, Mail, MessageCircle, Plus, Send, Share2, TriangleAlert } from "lucide-react";
 import Toast from "./Toast"
-import { signOut } from '@/lib/client-side-auth-client'
+import SignOutBtn from "./SignOutBtn";
 import { useRouter } from "next/navigation";
 
 function Logo() {
@@ -78,25 +78,7 @@ export default function UnpairedInvite({name, handle , profilePic}) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className='relative'>
           <img src={profilePic} alt={`${name}'s photo`} onClick={()=>setShow(prev=>!prev)} className="h-10 w-10 rounded-full object-cover ring-2 ring-line" />
-          <button
-            onClick={() => {
-              signOut();
-              router.push('/sign-in');
-            }}
-            className={`absolute top-8 right-8 z-10 mt-3 h-14 w-30
-              flex items-center justify-center gap-2
-              rounded-2xl rounded-tr-none border border-black
-              bg-ink font-display font-semibold text-clay
-              transition-all duration-200 ease-in-out
-              hover:bg-[#F8E4DA] active:scale-[.99]
-              ${
-                show
-                  ? 'translate-x-0 translate-y-0 opacity-95 pointer-events-auto'
-                  : 'translate-x-2 -translate-y-2 opacity-0 pointer-events-none'
-              }`}
-          >
-            Sign Out
-          </button>
+          <SignOutBtn className={`absolute top-8 right-8 z-10 mt-3 ${show? 'translate-x-0 translate-y-0 opacity-95 pointer-events-auto' : 'translate-x-2 -translate-y-2 opacity-0 pointer-events-none'} `} />
         </div>
       </header>
 

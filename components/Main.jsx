@@ -382,7 +382,6 @@ export default function Main() {
   const [sheet, setSheet] = useState(null); // { type: 'submit' | 'proof', id }
   const [toast, setToast] = useState(null)
   const [toastKind, setToastKind] = useState()
-  const [streak] = useState(7);
   const [together, setTogether] = useState(12);
   const [now, setNow] = useState(null);
 
@@ -452,28 +451,17 @@ export default function Main() {
           </svg>
           <span className="font-display text-xl font-bold tracking-tight">Tackl</span>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2 text-sm font-semibold text-muted" title="Days in a row you both kept your promises">
-          <Flame className="h-4 w-4 text-clay" /> {streak} day streak
-        </div>
       </header>
 
       <section className="mt-10">
         <p className="text-sm text-muted">{new Date().toLocaleDateString('en-US', options)}</p>
-        <h1 className="mt-1.5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">Keep each other moving.</h1>
-        <p className="mt-3 text-lg text-muted">Small promises. Shared progress.</p>
       </section>
 
       {/* partnership */}
       <section aria-label="Partners" className="mt-8 rounded-4xl border border-line bg-card/90 px-4 py-7 shadow-[0_10px_30px_-18px_rgba(38,37,33,.25)] sm:px-8 sm:py-9">
         <div className="flex items-start justify-center gap-1 sm:items-center">
           <Profile person={PEOPLE.you} pct={pct("you")} />
-          <div className="flex shrink-0 items-center self-center pt-0 sm:w-28" aria-hidden>
-            <span className="hidden flex-1 border-t border-dashed border-[#CFCABF] sm:block" />
-            <span className="mx-1 grid h-9 w-9 place-items-center rounded-full border border-clay/20 bg-clay-soft">
-              <Heart className="h-4 w-4 fill-clay text-clay" />
-            </span>
-            <span className="hidden flex-1 border-t border-dashed border-[#CFCABF] sm:block" />
-          </div>
+          <div className="flex shrink-0 items-center self-center pt-0 sm:w-28" aria-hidden></div>
           <Profile person={PEOPLE.maya} pct={pct("maya")} align="right" />
         </div>
       </section>
@@ -504,10 +492,6 @@ export default function Main() {
       {/* list */}
       <section id="task-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-9">
         <div className="flex items-end justify-between">
-          <div>
-            <p className="text-sm text-muted">{tab === "you" ? "Your commitments" : "Maya’s commitments"}</p>
-            <h2 className="font-display text-3xl font-bold tracking-tight">{tab === "you" ? "Your Tasks" : "Maya’s Tasks"}</h2>
-          </div>
           <p className="pb-1 text-sm text-muted">{list.length} total</p>
         </div>
 
@@ -529,11 +513,6 @@ export default function Main() {
           ))}
         </ul>
       </section>
-
-      <p className="mt-10 flex items-center justify-center gap-2.5 text-sm text-muted">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-moss-soft"><Check className="h-4 w-4 text-moss" strokeWidth={2.5} /></span>
-        <span>You and Maya have completed <b className="font-semibold text-ink tabular-nums">{together} promises</b> together</span>
-      </p>
 
       {current && sheet.type === "submit" && (
         <SubmitSheet task={current} onClose={() => setSheet(null)} onSubmit={submit} />

@@ -1,16 +1,16 @@
 "use client"
 
-import { Bell, Check, Flame, History, Home, Settings } from "lucide-react"
+import { Bell, Check, CircleUserRound, Flame, History, Home, Settings } from "lucide-react"
 import { usePathname } from "next/navigation";
 import Link from "next/link"
 import {IMAGES} from '@/lib/images'
-import { userSchema } from "better-auth";
 
 const NAV = [
   { id: "home", label: "Dashboard", short: "Home", icon: Home },
   { id: "notifications", label: "Notifications", short: "Alerts", icon: Bell },
   { id: "history", label: "History", short: "History", icon: History },
   { id: "settings", label: "Settings", short: "Settings", icon: Settings },
+  { id: 'profile', label: 'Profile', short: 'Profile', icon: CircleUserRound},
 ]
 
 function Badge({ n, className = "" }) {
@@ -84,12 +84,22 @@ export default function Navigation({ user, other, unread = 0, streak = 7, togeth
               className={`relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active ? "text-ink" : "text-muted"}`}
             >
               {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-clay" />}
-              <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 1.8} />
+
+              { id!=='profile'?
+                <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 1.8} />
+              :
+                user?
+                <img src={userImage} alt="" className={`h-7 w-7 rounded-full object-cover ring-2 ${active? 'ring-clay' : 'ring-transparent'} `} />
+                :
+                <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 1.8} />
+              }
+
               {short}
               {id === "notifications" && <Badge n={unread} className="absolute left-1/2 top-1.5 ml-1.5" />}
             </Link>
           );
         })}
+
       </nav>
     </div>
   );

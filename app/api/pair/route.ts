@@ -30,6 +30,11 @@ export async function POST(req: Request){
 
     if(!pair){
         await db.collection('pairs').insertOne({inviter: new ObjectId(session.user.id), invitee: senderId, createdAt: new Date()})
+
+        //Delete pair notif
+        await db.collection('notifications').deleteOne({_id: new ObjectId(notifId)})
+        
+        //send senderId notif that his pair request was accepted
     }
     
     return Response.json({success: true}, {status: 200})

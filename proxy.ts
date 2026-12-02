@@ -6,7 +6,6 @@ import { headers } from 'next/headers'
 export async function proxy(request: NextRequest) {
     const route = request.url.split('/')[3]
     let session
-    console.log(route, 'from proxy.ts')
 
     try{
       session = await auth.api.getSession({
