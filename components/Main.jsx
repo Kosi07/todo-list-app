@@ -376,13 +376,14 @@ function ProofSheet({ task, viewerIsOwner, onClose, onApprove, onRedo, onSimulat
 
 /* ───────────── app ───────────── */
 
-export default function Main() {
+export default function Main({urInfo, otherInfo}) {
+  console.log(urInfo, otherInfo)
+  
   const [tasks, setTasks] = useState(SEED);
   const [tab, setTab] = useState("you");
   const [sheet, setSheet] = useState(null); // { type: 'submit' | 'proof', id }
   const [toast, setToast] = useState(null)
   const [toastKind, setToastKind] = useState()
-  const [together, setTogether] = useState(12);
   const [now, setNow] = useState(null);
 
   useEffect(() => {
@@ -412,8 +413,7 @@ export default function Main() {
   const current = sheet && tasks.find((t) => t.id === sheet.id);
 
   const approve = (t) => {
-    patch(t.id, { status: "approved", redo: undefined });
-    setTogether((n) => n + 1);
+    patch(t.id, { status: "approved", redo: undefined })
     setSheet(null);
     say(t.owner === "you" ? `${PEOPLE[other("you")].name} approved “${t.title}”` : `Approved. ${PEOPLE[t.owner].name} will see it right away.`);
   };
@@ -461,7 +461,6 @@ export default function Main() {
       <section aria-label="Partners" className="mt-8 rounded-4xl border border-line bg-card/90 px-4 py-7 shadow-[0_10px_30px_-18px_rgba(38,37,33,.25)] sm:px-8 sm:py-9">
         <div className="flex items-start justify-center gap-1 sm:items-center">
           <Profile person={PEOPLE.you} pct={pct("you")} />
-          <div className="flex shrink-0 items-center self-center pt-0 sm:w-28" aria-hidden></div>
           <Profile person={PEOPLE.maya} pct={pct("maya")} align="right" />
         </div>
       </section>

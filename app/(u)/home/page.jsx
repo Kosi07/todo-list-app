@@ -14,7 +14,9 @@ const page = async() => {
   const name = session.user.name
   const profilePic = session.user.image
   const handle = session.user.handle
-  console.log(userId)
+
+  let urInfo
+  let otherInfo
 
   //fetch pair
   const pair = await db.collection('pairs').findOne({
@@ -25,18 +27,31 @@ const page = async() => {
   })
 
   if(pair){
-      //urtasks, urInfo[profilePic, name, handle], hertasks, herInfo[profilePic, name, handle]
-  }
-  else{
-      //Generate unique invite link
-      console.log('Need to generate unique invite link')
+    //find tasks with ur userId
+    const urTasks = await db.collection('tasks').find({userId: new ObjectId(userId)}).toArray()
+
+    //find other's info from user collection
+    let otherId
+    if( pair.inviter.equals(new ObjectId(userId)) ){
+      otherId = pair.invitee
+    }
+    else if( pair.invitee.equals(new ObjectId(userId)) ){
+      otherId = pair.inviter
+    }
+
+    const other = await db.collection('user').findOne({_id: otherId}, {projection: {name:1, image:1, handle:1, _id:0}})
+  
+    //find other's tasks with other's userId
+    const otherTasks = await db.collection('tasks').find({userId: otherId}).toArray()
+
+    urInfo = {name: name, profilePic: profilePic, handle: handle, tasks: urTasks} 
+    otherInfo = {name: other.name, profilePic: other.image, handle: other.handle, tasks: otherTasks}
   }
 
   return (
     <>
-      {/* remember to change below to 'pair' NOT '!pair' */}
       {pair?
-        <Main />
+        <Main urInfo={urInfo} otherInfo={otherInfo} />
       :
         <UnpairedInvite name={name} handle={handle} profilePic={profilePic} />
       }
