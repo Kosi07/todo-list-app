@@ -7,13 +7,17 @@ import {
   SmilePlus,
 } from "lucide-react";
 import Toast from "./Toast";
+import timeAgo from "../lib/timeAgo";
 
 /* ───────────── data ───────────── */
 
 const PEOPLE = {
   you: { id: "you", name: "Alex", tag: "You", avatar: IMAGES.alex, accent: "#C4562F", text: "text-clay", soft: "bg-clay-soft" },
   maya: { id: "maya", name: "Maya", tag: "Partner", avatar: IMAGES.maya, accent: "#6A50B0", text: "text-plum", soft: "bg-plum-soft" },
-};
+}
+
+const accents =['#C4562F', '#6A50B0']
+
 const other = (id) => (id === "you" ? "maya" : "you");
 
 const SEED = [
@@ -44,13 +48,13 @@ function Ring({ pct, color, size = 76, stroke = 3.5, children }) {
   );
 }
 
-function Profile({ person, pct, align }) {
+function Profile({ person, pct, align, accent }) {
   return (
     <div className={`flex min-w-0 flex-1 flex-col items-center gap-3 sm:flex-row sm:gap-4 ${align === "right" ? "sm:flex-row-reverse sm:text-right" : ""}`}>
       <div className="relative">
-        <Ring pct={pct} color={person.accent}>
+        <Ring pct={pct} color={accent}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={person.avatar} alt={`${person.name}'s photo`} className="h-full w-full object-cover" />
+          <img src={person.profilePic} alt={`${person.name}'s photo`} className="h-full w-full object-cover" />
         </Ring>
         <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-card bg-moss" aria-label="Online" />
       </div>
@@ -153,7 +157,7 @@ function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReact, now }) {
           {needsMyReview ? "Needs your review" : `Waiting for ${reviewer.name}’s approval`}
         </p>
         <p className="text-xs text-muted">
-          Submitted {task.submittedAt ? ago(task.submittedAt, now) : `${task.minsAgo} min ago`}
+          Submitted {task.submittedAt ? timeAgo(task.submittedAt) : `${task.minsAgo} min ago`}
         </p>
       </>
     ) : task.status === "approved" ? (
@@ -460,8 +464,8 @@ export default function Main({urInfo, otherInfo}) {
       {/* partnership */}
       <section aria-label="Partners" className="mt-8 rounded-4xl border border-line bg-card/90 px-4 py-7 shadow-[0_10px_30px_-18px_rgba(38,37,33,.25)] sm:px-8 sm:py-9">
         <div className="flex items-start justify-center gap-1 sm:items-center">
-          <Profile person={PEOPLE.you} pct={pct("you")} />
-          <Profile person={PEOPLE.maya} pct={pct("maya")} align="right" />
+          <Profile person={urInfo} pct={33} accent={accents[0]} />
+          <Profile person={otherInfo} pct={33} align="right" accent={accents[1]} />
         </div>
       </section>
 
