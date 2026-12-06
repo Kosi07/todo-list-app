@@ -32,3 +32,5 @@ Design
 
 ## Notes
 - Would like sth like a websocket connection where changes to notification state in the client affects db notifications and changes to db notifications affect notification state in client
+
+- Notify you anywhere and everywhere.

@@ -18,9 +18,9 @@ function Badge({ n, className = "" }) {
   return <span className={`grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1.5 text-[11px] font-bold text-white ${className}`}>{n}</span>;
 }
 
-export default function Navigation({ user, other, unread = 0, streak = 7, together = 12}) {
+export default function Navigation({ user, partner, unread = 0}) {
   const {name:userName, image:userImage, handle:userHandle} = user
-  const {name:otherName, image:otherImage, handle:otherHandle } = other ?? {}
+  const {name:partnerName, image:partnerImage, handle:partnerHandle } = partner ?? {}
 
   const pathname = usePathname()
 
@@ -50,16 +50,12 @@ export default function Navigation({ user, other, unread = 0, streak = 7, togeth
         </nav>
 
         <div className="mt-auto space-y-3">
-          <div className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-sm font-semibold text-muted">
-            <Flame className="h-4 w-4 text-clay" /> {streak} day streak
-            <span className="ml-auto text-xs font-medium">{together} promises</span>
-          </div>
-          {other &&
+          {partner &&
             <div className="flex items-center gap-3 px-1 pt-1">
-              <img src={otherImage} alt="" className="h-9 w-9 rounded-full object-cover ring-2 ring-clay" />
+              <img src={partnerImage} alt="" className="h-9 w-9 rounded-full object-cover ring-2 ring-plum" />
               <div>
-                <p className="text-sm font-semibold">{otherName} <span className="font-normal text-muted">· Partner</span></p>
-                <div className='text-xs text-muted'>@{otherHandle}</div>
+                <p className="text-sm font-semibold">{partnerName} <span className="font-normal text-muted">· Partner</span></p>
+                <div className='text-xs text-muted'>@{partnerHandle}</div>
               </div>
             </div>
           }

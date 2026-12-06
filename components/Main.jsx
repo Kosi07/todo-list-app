@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "@/lib/images";
 import {
-  Check, CheckCheck, Clock, Heart, ImagePlus, ImageIcon, Camera, RotateCcw, X, Flame, TriangleAlert, Info,
+  Check, CheckCheck, Clock, ImagePlus, ImageIcon, Camera, RotateCcw, X, Flame, TriangleAlert, Info,
   SmilePlus,
 } from "lucide-react";
 import Toast from "./Toast";
-import timeAgo from "../lib/timeAgo";
+import timeAgo from "../lib/timeAgo"
+import CreateNewTask from '@/components/CreateNewTask'
+import CreateTaskModal from "./CreateTaskModal";
 
 /* ───────────── data ───────────── */
 
@@ -23,7 +25,8 @@ const other = (id) => (id === "you" ? "maya" : "you");
 const SEED = [
   { id: 1, owner: "you", title: "Finish the landing page outline", due: "Today, 6:00 PM", status: "todo" },
   { id: 2, owner: "you", title: "Reset and organize the home office", status: "pending", proof: IMAGES.office, minsAgo: 24 },
-  { id: 3, owner: "you", title: "Morning run — 5 kilometers", status: "approved", proof: IMAGES.run, reactions: [{ by: "maya", emoji: "🔥" }] },  { id: 4, owner: "maya", title: "Call the dentist to reschedule", due: "Today, 5:00 PM", status: "todo" },
+  { id: 3, owner: "you", title: "Morning run — 5 kilometers", status: "approved", proof: IMAGES.run, reactions: [{ by: "maya", emoji: "🔥" }] },  
+  { id: 4, owner: "maya", title: "Call the dentist to reschedule", due: "Today, 5:00 PM", status: "todo" },
   { id: 5, owner: "maya", title: "Meal prep for the week", status: "pending", proof: IMAGES.meal, minsAgo: 8 },
   { id: 6, owner: "maya", title: "Read 30 pages before bed", status: "approved", proof: IMAGES.books },
 ];
@@ -76,12 +79,7 @@ function Spinner({ className = "" }) {
   );
 }
 
-function ago(t, now) {
-  const m = Math.max(0, Math.round(((now ?? t) - t) / 60000));
-  return m < 1 ? "just now" : `${m} min ago`;
-}
-
-const EMOJIS = ["🔥", "👏", "💪", "🎉", "❤️"];
+const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️'];
 
 function Reactions({ task, viewerIsOwner, onReact }) {
   const [open, setOpen] = useState(false);
@@ -123,7 +121,6 @@ function Reactions({ task, viewerIsOwner, onReact }) {
 /* ───────────── task card ───────────── */
 
 function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReact, now }) {
-  const owner = PEOPLE[task.owner];
   const reviewer = PEOPLE[other(task.owner)];
   const needsMyReview = task.status === "pending" && !viewerIsOwner;
 
@@ -211,8 +208,7 @@ function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReact, now }) {
 }
 
 /* ───────────── modals ───────────── */
-
-function Sheet({ onClose, label, children }) {
+function Sheet({ onClose, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -222,7 +218,7 @@ function Sheet({ onClose, label, children }) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={label}>
+    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-ink/45 backdrop-blur-[3px]" onClick={onClose} />
       <div className="relative max-h-[92dvh] w-full max-w-md animate-sheet overflow-y-auto rounded-t-4xl bg-card shadow-2xl sm:rounded-4xl">
         <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur hover:bg-black/60">
@@ -380,15 +376,14 @@ function ProofSheet({ task, viewerIsOwner, onClose, onApprove, onRedo, onSimulat
 
 /* ───────────── app ───────────── */
 
-export default function Main({urInfo, otherInfo}) {
-  console.log(urInfo, otherInfo)
-  
+export default function Main({urInfo, otherInfo}) {  
   const [tasks, setTasks] = useState(SEED);
   const [tab, setTab] = useState("you");
   const [sheet, setSheet] = useState(null); // { type: 'submit' | 'proof', id }
   const [toast, setToast] = useState(null)
   const [toastKind, setToastKind] = useState()
-  const [now, setNow] = useState(null);
+  const [now, setNow] = useState(null)
+  const [show, setShow] = useState(false)
 
   useEffect(() => {
     setNow(Date.now());
@@ -446,7 +441,6 @@ export default function Main({urInfo, otherInfo}) {
 
   return (
     <main className="relative mx-auto lg:mx-0 min-h-dvh max-w-2xl overflow-x-clip px-5 pb-24 pt-6 sm:px-8">
-
       <header className="flex items-center justify-between lg:hidden">
         <div className="flex items-center gap-2.5">
           <svg width="34" height="28" viewBox="0 0 34 28" fill="none" aria-hidden>
@@ -496,6 +490,9 @@ export default function Main({urInfo, otherInfo}) {
       <section id="task-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-9">
         <div className="flex items-end justify-between">
           <p className="pb-1 text-sm text-muted">{list.length} total</p>
+          {tab==='you' && 
+            <button title='Add a new task?' className='text-2xl hover:cursor-pointer hover:font-bold hover:scale-120 duration-400 ease-out' onClick={()=>setShow(true)}>+</button>
+          }
         </div>
 
         {tab === "maya" && reviewCount > 0 && (
@@ -527,6 +524,10 @@ export default function Main({urInfo, otherInfo}) {
           onSimulate={(t, ok) => (ok ? approve(t) : redo(t, "Can you retake that one?"))}
         />
       )}
+
+      {show &&
+        <Sheet onClose={()=>setShow(false)}><CreateTaskModal onClose={()=>setShow(false)} /></Sheet>
+      }
       
       {toast && 
         <Toast toast={toast} setToast={setToast} icon={toastKind === 'error'? TriangleAlert : toastKind === "info" ? Info : CheckCheck} />

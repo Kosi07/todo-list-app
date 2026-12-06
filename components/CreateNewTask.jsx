@@ -1,9 +1,9 @@
 'use client';
 
 import { useRouter } from "next/navigation";
-import { KeyboardEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-const CreateNewTask = ({ fetchTasks }:{ fetchTasks: () => Promise<void> }) => {
+const CreateNewTask = ({ fetchTasks, className }) => {
     
     const [inputValue, setInputValue] = useState('');
 
@@ -11,7 +11,7 @@ const CreateNewTask = ({ fetchTasks }:{ fetchTasks: () => Promise<void> }) => {
 
     const [showDropDown, setShowDropDown] = useState(false);
 
-    const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([])
+    const [filteredSuggestions, setFilteredSuggestions] = useState([])
 
     const allSuggestions = [
         "Buy groceries for the week",
@@ -34,7 +34,7 @@ const CreateNewTask = ({ fetchTasks }:{ fetchTasks: () => Promise<void> }) => {
         setShowDropDown(true)
     }, [inputValue])
 
-    function handleSelectDropDown(filteredSuggestion: string){
+    function handleSelectDropDown(filteredSuggestion){
       setInputValue(filteredSuggestion);
       
       setShowDropDown(false);
@@ -61,7 +61,7 @@ const CreateNewTask = ({ fetchTasks }:{ fetchTasks: () => Promise<void> }) => {
         }
     };
 
-    function handleKeyDown(e: KeyboardEvent<HTMLInputElement>){
+    function handleKeyDown(e){
         if (e.key==='Enter'){
             addNewTask();
         }
@@ -77,18 +77,17 @@ const CreateNewTask = ({ fetchTasks }:{ fetchTasks: () => Promise<void> }) => {
     if (!isActive) return;
 
     const texts = [ 
-        'Seize the day!',
-        'What needs to be done?',
-        'Buy groceries',
-        'Do laundry',
-        'Clean my room 🧹',
-        'Respond to emails',
-        'Work out 💪',
-        'Meal prep',
-        'Call Mom & Dad ❤️',
-        'Plan the week 🗓️',
-        'Save the world, duh!',
-        '',
+      'Seize the day!',
+      '',
+      'What needs to be done?',
+      'Buy groceries',
+      'Wash dirty clothes',
+      'Sweep my room 🧹',
+      'Read page 103',
+      'Do 5 pushups 💪',
+      'Call Mom & Dad ❤️',
+      'Save the world, duh!',
+      '',
     ]
 
     const currentText = texts[textArrayIndex];
@@ -121,7 +120,7 @@ const CreateNewTask = ({ fetchTasks }:{ fetchTasks: () => Promise<void> }) => {
     return () => clearTimeout(timeout);
   }, [currentIndex, isDeleting, textArrayIndex, isActive]);
 
-  const saveToMongoDb = async(taskText:string,taskStatus:string) => {
+  const saveToMongoDb = async(taskText,taskStatus) => {
     try{
       const response = await fetch('/api/tasks', {
          method: 'POST',
@@ -153,8 +152,8 @@ const CreateNewTask = ({ fetchTasks }:{ fetchTasks: () => Promise<void> }) => {
 
 
   return (
-        <div className='h-20 w-2/3 min-w-85 max-w-170 rounded-2xl bg-linear-to-r from-orange-500 via-orange-300 to-orange-400 flex flex-col items-center mb-8 sticky top-3
-                    shadow-lg sm:text-2xl md:text-3xl lg:text-4xl'>
+        <div className={`${className} h-20 w-2/3 min-w-85 max-w-170 rounded-2xl bg-linear-to-r from-orange-500 via-orange-300 to-orange-400 flex flex-col items-center 
+                    shadow-lg sm:text-2xl md:text-3xl lg:text-4xl`}>
             <div 
                 className='flex justify-between items-center p-4 w-full'>
                 <input 
