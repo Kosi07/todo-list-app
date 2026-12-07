@@ -21,8 +21,8 @@ const texts = [
   '',
 ]
 
-export default function CreateTaskModal({ onClose, onCreate, className }) {
-  const [title, setTitle] = useState("")
+export default function CreateTaskModal({ onClose, className }) {
+  const [taskText, setTitle] = useState("")
   const [date, setDate] = useState("");
   const [time, setTime] = useState("18:00")
 
@@ -65,18 +65,23 @@ export default function CreateTaskModal({ onClose, onCreate, className }) {
     return () => clearTimeout(timeout);
   }, [currentIndex, isDeleting, textArrayIndex, isActive])
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async(e) => {
     e.preventDefault();
 
-    if (!title.trim()) return;
+    if (!taskText.trim()) return;
 
-    onCreate?.({
-      id: crypto.randomUUID(),
-      title: title.trim(),
-      date,
-      time,
-      status: "pending",
-    });
+    const response = await fetch('/api/tasks', { 
+      method: 'POST',
+      body: JSON.stringify({
+        taskText: taskText.trim(),
+        date,
+        time,
+        status: "pending",
+        createdAt: new Date(),
+      })
+    })
+
+    if(response.ok){}
 
     onClose?.();
   };
@@ -95,14 +100,14 @@ export default function CreateTaskModal({ onClose, onCreate, className }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="create-task-title"
+        aria-labelledby="create-task-taskText"
         onMouseDown={(e) => e.stopPropagation()}
         className="w-full max-w-115 max-h-[92dvh] rounded-t-[22px] border border-[#e9e7df] bg-[#fffefa] shadow-2xl sm:rounded-[22px]"
       >
         {/* Header */}
         <div className="flex items-start justify-between border-b border-[#efeee9] px-5 py-5 sm:px-6 sm:py-6">
           <h2
-              id="create-task-title"
+              id="create-task-taskText"
               className="mt-2 text-[22px] font-semibold text-[#292b26]"
           >
               Create a new task
@@ -113,15 +118,15 @@ export default function CreateTaskModal({ onClose, onCreate, className }) {
           <div className="flex flex-col gap-5 px-5 py-5 sm:px-6">
             {/* Task name */}
             <div>
-              <label htmlFor="task-title" className={labelClass}>
+              <label htmlFor="task-taskText" className={labelClass}>
                 Task name
               </label>
 
               <input
-                id="task-title"
+                id="task-taskText"
                 autoFocus
                 required
-                value={title}
+                value={taskText}
                 onFocus={()=>setIsActive(false)}
                 onBlur={()=>setIsActive(true)}
                 onChange={(e) => setTitle(e.target.value)}
@@ -180,7 +185,7 @@ export default function CreateTaskModal({ onClose, onCreate, className }) {
 
             <button
               type="submit"
-              disabled={!title.trim()}
+              disabled={!taskText.trim()}
               className="flex h-10.5 items-center justify-center gap-2 rounded-xl border border-[#64875b] bg-[#64875b] px-5 text-xs font-semibold text-white transition hover:bg-[#527749] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus size={17} />
