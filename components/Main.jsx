@@ -3,11 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "@/lib/images";
 import {
-  Check, CheckCheck, Clock, ImagePlus, ImageIcon, Camera, RotateCcw, X, Flame, TriangleAlert, Info,
+  Check, CheckCheck, ImagePlus, Camera, X, Flame, TriangleAlert, Info,
   SmilePlus,
 } from "lucide-react";
 import Toast from "./Toast";
-import timeAgo from "../lib/timeAgo"
 import CreateTaskModal from "./CreateTaskModal"
 import TaskCard from "./TaskCard";
 
@@ -59,54 +58,6 @@ function Profile({ person, pct, align, accent }) {
         <p className="font-display text-xl font-bold leading-tight">{person.name}</p>
         <p className="mt-0.5 text-sm tabular-nums text-muted">{pct}% complete</p>
       </div>
-    </div>
-  );
-}
-
-function Spinner({ className = "" }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`h-7 w-7 motion-safe:animate-spin text-plum ${className}`} fill="none" role="img" aria-label="Awaiting review">
-      <circle cx="12" cy="12" r="9.5" stroke="#DDD5F2" strokeWidth="2.5" />
-      <path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️'];
-
-function Reactions({ task, viewerIsOwner, onReact }) {
-  const [open, setOpen] = useState(false);
-  const rs = task.reactions || [];
-  const mine = rs.find((r) => r.by === "you");
-  if (viewerIsOwner && rs.length === 0) return null;
-
-  return (
-    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-      {rs.map((r) => (
-        <span key={r.by} title={`${PEOPLE[r.by].name} reacted`}
-          className={`flex h-7 items-center gap-1 rounded-full border px-2 text-sm ${r.by === "you" ? "border-clay/30 bg-clay-soft" : "border-plum-line bg-plum-soft"}`}>
-          <span aria-hidden>{r.emoji}</span>
-          <span className="text-xs font-medium text-muted">{PEOPLE[r.by].name}</span>
-        </span>
-      ))}
-      {!viewerIsOwner && (
-        <div className="relative">
-          <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Add reaction"
-            className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-muted hover:border-clay">
-            <SmilePlus className="h-4 w-4" />
-          </button>
-          {open && (
-            <div role="menu" className="absolute left-0 top-9 z-20 flex gap-1 rounded-full border border-line bg-card p-1.5 shadow-lg animate-sheet">
-              {EMOJIS.map((e) => (
-                <button key={e} role="menuitem" onClick={() => { onReact(task, e); setOpen(false); }}
-                  className={`grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-paper active:scale-90 ${mine?.emoji === e ? "bg-clay-soft" : ""}`}>
-                  {e}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -281,7 +232,12 @@ function ProofSheet({ task, viewerIsOwner, onClose, onApprove, onRedo, onSimulat
 /* ───────────── app ───────────── */
 
 export default function Main({urInfo, otherInfo}) {  
-  const [tasks, setTasks] = useState(SEED);
+  const urTasks = urInfo.tasks.map(task => ({owner: 'you', ...task}))
+  const partnerTasks = otherInfo.tasks.map(task => ({owner: otherInfo.name, ...task}))
+  const allTasks = [...urTasks, ...partnerTasks]
+  console.log('ALL TASKS!!', allTasks)
+  const [tasks, setTasks] = useState(allTasks) 
+  SEED
   const [tab, setTab] = useState("you");
   const [sheet, setSheet] = useState(null); // { type: 'submit' | 'proof', id }
   const [toast, setToast] = useState(null)
@@ -378,7 +334,7 @@ export default function Main({urInfo, otherInfo}) {
               onClick={() => setTab(id)}
               className={`flex h-12 items-center justify-center gap-2.5 rounded-2xl font-display font-semibold transition ${active ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}
             >
-              {id === "you" ? "Yours" : "Maya’s"}
+              {id === "you" ? 'Yours' : `${otherInfo.name.split(' ')[0]}'s`}
               <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold tabular-nums ${
                 active ? (id === "you" ? "bg-clay text-white" : "bg-plum text-white") : badge ? "bg-plum text-white" : "bg-black/[.07] text-muted"}`}
                 aria-label={`${open(id)} open${badge ? `, ${reviewCount} to review` : ""}`}
@@ -413,6 +369,7 @@ export default function Main({urInfo, otherInfo}) {
               onToggle={(task) => setSheet({ type: "submit", id: task.id })}
               onOpen={(task) => setSheet({ type: "proof", id: task.id })}
               onReact={react}
+              partnerName={otherInfo.name}
             />
           ))}
         </ul>

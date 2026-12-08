@@ -76,8 +76,7 @@ export default function CreateTaskModal({ onClose, className }) {
         taskText: taskText.trim(),
         date,
         time,
-        status: "pending",
-        createdAt: new Date(),
+        status: "pending"
       })
     })
 

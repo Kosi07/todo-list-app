@@ -1,10 +1,62 @@
-export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReact }) {
-  const reviewer = PEOPLE[other(task.owner)];
-  const needsMyReview = task.status === "pending" && !viewerIsOwner;
+import { Check, Clock, ImageIcon, RotateCcw, SmilePlus } from "lucide-react";
+import { useState } from "react";
+import timeAgo from "../lib/timeAgo"
+
+const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️'];
+
+function Reactions({ task, viewerIsOwner, onReact }) {
+  const [open, setOpen] = useState(false);
+  const reactions = task.reactions || [];
+  const mine = reactions.find((r) => r.by === "you");
+  if (viewerIsOwner && reactions.length === 0) return null;
+
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+      {reactions.map((r) => (
+        <span key={r.by} title={`${PEOPLE[r.by].name} reacted`}
+          className={`flex h-7 items-center gap-1 rounded-full border px-2 text-sm ${r.by === "you" ? "border-clay/30 bg-clay-soft" : "border-plum-line bg-plum-soft"}`}>
+          <span aria-hidden>{r.emoji}</span>
+          <span className="text-xs font-medium text-muted">{PEOPLE[r.by].name}</span>
+        </span>
+      ))}
+      {!viewerIsOwner && (
+        <div className="relative">
+          <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Add reaction"
+            className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-muted hover:border-clay">
+            <SmilePlus className="h-4 w-4" />
+          </button>
+          {open && (
+            <div role="menu" className="absolute left-0 top-9 z-20 flex gap-1 rounded-full border border-line bg-card p-1.5 shadow-lg animate-sheet">
+              {EMOJIS.map((e) => (
+                <button key={e} role="menuitem" onClick={() => { onReact(task, e); setOpen(false); }}
+                  className={`grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-paper active:scale-90 ${mine?.emoji === e ? "bg-clay-soft" : ""}`}>
+                  {e}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Spinner({ className = "" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`h-7 w-7 motion-safe:animate-spin text-plum ${className}`} fill="none" role="img" aria-label="Awaiting review">
+      <circle cx="12" cy="12" r="9.5" stroke="#DDD5F2" strokeWidth="2.5" />
+      <path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReact, partnerName }) {
+  const reviewer = partnerName
+  const needsMyReview = task.status === "done" && !viewerIsOwner
 
   const base = "group flex items-center gap-4 rounded-[1.4rem] border p-4 pr-3.5 sm:p-5 sm:pr-4 transition-colors";
   const tone =
-    task.status === "pending" ? "border-plum-line bg-plum-soft"
+    task.status === "done" ? "border-plum-line bg-plum-soft"
     : task.status === "approved" ? "border-moss-line bg-moss-soft/60"
     : "border-line bg-card";
 
@@ -13,11 +65,11 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReac
       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-moss text-white shadow-[0_4px_10px_-3px_rgba(75,138,96,.6)] animate-pop">
         <Check className="h-4 w-4" strokeWidth={3} />
       </span>
-    ) : task.status === "pending" ? (
+    ) : task.status === "done" ? (
       <Spinner className="shrink-0" />
     ) : viewerIsOwner ? (
       <button
-        role="checkbox" aria-checked="false" aria-label={`Mark “${task.title}” done and add proof`}
+        role="checkbox" aria-checked="false" aria-label={`Mark “${task.taskText}” done and add proof`}
         onClick={() => onToggle(task)}
         className="h-7 w-7 shrink-0 rounded-full border-2 border-[#B9B4AA] bg-card transition hover:border-clay hover:bg-clay-soft active:scale-90"
       />
@@ -26,10 +78,10 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReac
     );
 
   const label =
-    task.status === "pending" ? (
+    task.status === "done" ? (
       <>
         <p className="mt-1 text-sm font-semibold text-plum">
-          {needsMyReview ? "Needs your review" : `Waiting for ${reviewer.name}’s approval`}
+          {needsMyReview ? "Needs your review" : `Waiting for ${reviewer}’s approval`}
         </p>
         <p className="text-xs text-muted">
           Submitted {task.submittedAt ? timeAgo(task.submittedAt) : `${task.minsAgo} min ago`}
@@ -41,13 +93,13 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReac
       </p>
     ) : (
       <>
-        {task.due && (
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Clock className="h-4 w-4" /> {task.due}</p>
+        {task.date && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Clock className="h-4 w-4" /> {task.date} {task.time}</p>
         )}
         {task.redo && (
           <p className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-clay">
             <RotateCcw className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>{reviewer.name} asked for a redo{task.redo !== true ? `: “${task.redo}”` : ""}</span>
+            <span>{reviewer} asked for a redo{task.redo !== true ? `: “${task.redo}”` : ""}</span>
           </p>
         )}
         {!viewerIsOwner && <p className="mt-1 text-xs text-muted">Still to do</p>}
@@ -59,7 +111,7 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReac
       {leading}
       <div className="min-w-0 flex-1">
         <p className={`font-display text-[1.05rem] font-semibold leading-snug sm:text-lg ${task.status === "approved" ? "text-muted line-through decoration-[#B9B4AA]" : ""}`}>
-          {task.title}
+          {task.taskText}
         </p>
         {label}
         <Reactions task={task} viewerIsOwner={viewerIsOwner} onReact={onReact} />
@@ -68,7 +120,7 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReac
       {task.proof ? (
         <button
           onClick={() => onOpen(task)}
-          aria-label={`View proof for ${task.title}`}
+          aria-label={`View proof for ${task.taskText}`}
           className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-black/5 shadow-sm transition active:scale-95 sm:h-16 sm:w-16"
         >
           <img src={task.proof} alt="" className="h-full w-full object-cover" />

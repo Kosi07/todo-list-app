@@ -18,14 +18,21 @@ export async function POST(req: Request){
             )
         }
 
-        const userId = session.user.id
+        const userId = new ObjectId(session.user.id)
 
-        const {taskText, taskStatus} = await req.json()
+        const {
+            taskText,
+            date,
+            time,
+            status
+        } = await req.json()
 
         //Save task
         const result = await db.collection('tasks').insertOne({
             taskText,
-            taskStatus,
+            date,
+            time,
+            status,
             userId,
             createdAt: new Date(),
         })

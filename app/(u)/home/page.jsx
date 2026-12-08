@@ -28,7 +28,22 @@ const page = async() => {
 
   if(pair){
     //find tasks with ur userId
-    const urTasks = await db.collection('tasks').find({userId: new ObjectId(userId)}).toArray()
+    const urTasks = await db.collection('tasks').aggregate([
+      {
+        $match: {userId: new ObjectId(userId)}
+      },
+
+      {
+        $addFields: {
+          id: {$toString: '$_id'},
+          userId: {$toString: '$userId'}
+        }
+      },
+
+      {
+        $project: {_id:0}
+      },
+    ]).toArray()
 
     //find other's info from user collection
     let otherId
