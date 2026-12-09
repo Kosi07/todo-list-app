@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import Main from '@/components/Main'
 import {db} from '@/app/api/tasks/route'
 import { ObjectId } from 'mongodb'
