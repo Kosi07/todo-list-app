@@ -57,7 +57,22 @@ const page = async() => {
     const other = await db.collection('user').findOne({_id: otherId}, {projection: {name:1, image:1, handle:1, _id:0}})
   
     //find other's tasks with other's userId
-    const otherTasks = await db.collection('tasks').find({userId: otherId}).toArray()
+    const otherTasks = await db.collection('tasks').aggregate([
+      {
+        $match:  {userId: otherId}
+      },
+
+      {
+        $addFields: {
+          id: {$toString: '$_id'},
+          userId: {$toString: '$userId'},
+        }
+      },
+
+      {
+        $project: {_id:0}
+      },
+    ]).toArray()
 
     urInfo = {name: name, profilePic: profilePic, handle: handle, tasks: urTasks} 
     otherInfo = {name: other.name, profilePic: other.image, handle: other.handle, tasks: otherTasks}

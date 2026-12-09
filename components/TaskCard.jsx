@@ -1,24 +1,42 @@
 import { Check, Clock, ImageIcon, RotateCcw, SmilePlus } from "lucide-react";
-import { useState } from "react";
-import timeAgo from "../lib/timeAgo"
+import { useEffect, useState } from "react";
+import timeAgo from "../lib/timeAgo";
 
-const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️'];
+const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️']
 
-function Reactions({ task, viewerIsOwner, onReact }) {
-  const [open, setOpen] = useState(false);
-  const reactions = task.reactions || [];
-  const mine = reactions.find((r) => r.by === "you");
-  if (viewerIsOwner && reactions.length === 0) return null;
+function Reactions({ task, viewerIsOwner, partnerName }) {
+  const [open, setOpen] = useState(false)
+  const [emoji, setEmoji] = useState(task.reaction || '')
+
+  useEffect(()=>{
+    const updateReaction = async() => {
+      if(!emoji.trim()) return
+
+      const response = await fetch('', {
+        method: 'PATCH',
+        body: JSON.stringify(emoji)
+      })
+
+      if(!response.ok){
+        //reverse ui
+        setEmoji(prev=>prev)
+      }
+    }
+
+    updateReaction()
+  }, [emoji])
+
+  if (viewerIsOwner && !task.reaction) return null;
 
   return (
     <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-      {reactions.map((r) => (
-        <span key={r.by} title={`${PEOPLE[r.by].name} reacted`}
-          className={`flex h-7 items-center gap-1 rounded-full border px-2 text-sm ${r.by === "you" ? "border-clay/30 bg-clay-soft" : "border-plum-line bg-plum-soft"}`}>
-          <span aria-hidden>{r.emoji}</span>
-          <span className="text-xs font-medium text-muted">{PEOPLE[r.by].name}</span>
+      {emoji && 
+        <span title={`${viewerIsOwner? partnerName : 'You'} reacted`}
+          className={`flex h-7 items-center gap-1 rounded-full border px-2 text-sm ${!viewerIsOwner? "border-clay/30 bg-clay-soft" : "border-plum-line bg-plum-soft"}`}>
+          <span aria-hidden>{emoji}</span>
+          <span className="text-xs font-medium text-muted">{viewerIsOwner? partnerName: 'You'}</span>
         </span>
-      ))}
+      }
       {!viewerIsOwner && (
         <div className="relative">
           <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Add reaction"
@@ -28,8 +46,8 @@ function Reactions({ task, viewerIsOwner, onReact }) {
           {open && (
             <div role="menu" className="absolute left-0 top-9 z-20 flex gap-1 rounded-full border border-line bg-card p-1.5 shadow-lg animate-sheet">
               {EMOJIS.map((e) => (
-                <button key={e} role="menuitem" onClick={() => { onReact(task, e); setOpen(false); }}
-                  className={`grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-paper active:scale-90 ${mine?.emoji === e ? "bg-clay-soft" : ""}`}>
+                <button key={e} role="menuitem" onClick={() => { setEmoji(e); setOpen(false); }}
+                  className={`grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-paper active:scale-90 ${e === emoji ? "bg-clay-soft" : ""}`}>
                   {e}
                 </button>
               ))}
@@ -50,7 +68,7 @@ function Spinner({ className = "" }) {
   );
 }
 
-export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReact, partnerName }) {
+export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, partnerName }) {
   const reviewer = partnerName
   const needsMyReview = task.status === "done" && !viewerIsOwner
 
@@ -114,7 +132,7 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, onReac
           {task.taskText}
         </p>
         {label}
-        <Reactions task={task} viewerIsOwner={viewerIsOwner} onReact={onReact} />
+        <Reactions task={task} partnerName={partnerName} viewerIsOwner={viewerIsOwner} />
       </div>
 
       {task.proof ? (

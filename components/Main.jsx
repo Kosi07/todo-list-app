@@ -4,24 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "@/lib/images";
 import {
   Check, CheckCheck, ImagePlus, Camera, X, Flame, TriangleAlert, Info,
-  SmilePlus,
 } from "lucide-react";
 import Toast from "./Toast";
 import CreateTaskModal from "./CreateTaskModal"
 import TaskCard from "./TaskCard";
 
 const accents =['#C4562F', '#6A50B0']
-
-const other = (id) => (id === "you" ? "maya" : "you");
-
-const SEED = [
-  { id: 1, owner: "you", title: "Finish the landing page outline", due: "Today, 6:00 PM", status: "todo" },
-  { id: 2, owner: "you", title: "Reset and organize the home office", status: "pending", proof: IMAGES.office, minsAgo: 24 },
-  { id: 3, owner: "you", title: "Morning run — 5 kilometers", status: "approved", proof: IMAGES.run, reactions: [{ by: "maya", emoji: "🔥" }] },  
-  { id: 4, owner: "maya", title: "Call the dentist to reschedule", due: "Today, 5:00 PM", status: "todo" },
-  { id: 5, owner: "maya", title: "Meal prep for the week", status: "pending", proof: IMAGES.meal, minsAgo: 8 },
-  { id: 6, owner: "maya", title: "Read 30 pages before bed", status: "approved", proof: IMAGES.books },
-];
 
 /* ───────────── small pieces ───────────── */
 
@@ -237,13 +225,14 @@ export default function Main({urInfo, otherInfo}) {
   const allTasks = [...urTasks, ...partnerTasks]
   console.log('ALL TASKS!!', allTasks)
   const [tasks, setTasks] = useState(allTasks) 
-  SEED
   const [tab, setTab] = useState("you");
   const [sheet, setSheet] = useState(null); // { type: 'submit' | 'proof', id }
   const [toast, setToast] = useState(null)
   const [toastKind, setToastKind] = useState()
   const [now, setNow] = useState(null)
   const [show, setShow] = useState(false)
+
+  const otherName = otherInfo.name//.split(' ')[0]
 
   useEffect(() => {
     setNow(Date.now());
@@ -262,12 +251,12 @@ export default function Main({urInfo, otherInfo}) {
     return Math.round((mine.filter((t) => t.status === "approved").length / mine.length) * 100);
   };
   const open = (id) => tasks.filter((t) => t.owner === id && t.status !== "approved").length;
-  const reviewCount = tasks.filter((t) => t.owner === "maya" && t.status === "pending").length;
+  const reviewCount = tasks.filter((t) => t.owner !== 'you' && t.status === 'done').length;
 
   const list = useMemo(() => {
-    const order = { todo: 0, pending: 1, approved: 2 };
+    const order = { todo: 0, pending: 1, approved: 2 }
     return tasks.filter((t) => t.owner === tab).sort((a, b) => order[a.status] - order[b.status] || a.id - b.id);
-  }, [tasks, tab]);
+  }, [tasks, tab])
 
   const current = sheet && tasks.find((t) => t.id === sheet.id);
 
@@ -287,12 +276,6 @@ export default function Main({urInfo, otherInfo}) {
     say(`Sent to ${PEOPLE[other(t.owner)].name} for approval`);
   };
 
-  const react = (t, emoji) => {
-    const others = (t.reactions || []).filter((r) => r.by !== "you");
-    const same = t.reactions?.find((r) => r.by === "you")?.emoji === emoji;
-    patch(t.id, { reactions: same ? others : [...others, { by: "you", emoji }] });
-  };
-
   const options = {
     weekday: 'long',
     month: 'long',
@@ -300,7 +283,7 @@ export default function Main({urInfo, otherInfo}) {
   }
 
   return (
-    <main className="relative mx-auto lg:mx-0 min-h-dvh max-w-2xl overflow-x-clip px-5 pb-24 pt-6 sm:px-8">
+    <main className="relative mx-auto lg:mx-0 min-h-dvh min-w-95 max-w-2xl overflow-x-clip px-5 pb-24 pt-6 sm:px-8">
       <header className="flex items-center justify-between lg:hidden">
         <div className="flex items-center gap-2.5">
           <svg width="34" height="28" viewBox="0 0 34 28" fill="none" aria-hidden>
@@ -325,16 +308,16 @@ export default function Main({urInfo, otherInfo}) {
 
       {/* tabs */}
       <div role="tablist" aria-label="Task lists" className="mt-6 grid grid-cols-2 gap-1 rounded-[1.4rem] border border-line bg-[#E9E5DE] p-1.5">
-        {["you", "maya"].map((id) => {
+        {["you", otherName].map((id) => {
           const active = tab === id;
-          const badge = id === "maya" && reviewCount > 0;
+          const badge = id === otherName && reviewCount > 0;
           return (
             <button
               key={id} role="tab" aria-selected={active} aria-controls="task-panel" id={`tab-${id}`}
               onClick={() => setTab(id)}
               className={`flex h-12 items-center justify-center gap-2.5 rounded-2xl font-display font-semibold transition ${active ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}
             >
-              {id === "you" ? 'Yours' : `${otherInfo.name.split(' ')[0]}'s`}
+              {id === "you" ? 'Yours' : `${otherName}'s`}
               <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold tabular-nums ${
                 active ? (id === "you" ? "bg-clay text-white" : "bg-plum text-white") : badge ? "bg-plum text-white" : "bg-black/[.07] text-muted"}`}
                 aria-label={`${open(id)} open${badge ? `, ${reviewCount} to review` : ""}`}
@@ -355,7 +338,7 @@ export default function Main({urInfo, otherInfo}) {
           }
         </div>
 
-        {tab === "maya" && reviewCount > 0 && (
+        {tab !== "you" && reviewCount > 0 && (
           <p className="mt-3 rounded-2xl bg-plum-soft px-4 py-3 text-sm font-medium text-plum">
             Maya is waiting on you. Open her photo to approve it or ask for a redo.
           </p>
@@ -368,8 +351,7 @@ export default function Main({urInfo, otherInfo}) {
               viewerIsOwner={t.owner === "you"}
               onToggle={(task) => setSheet({ type: "submit", id: task.id })}
               onOpen={(task) => setSheet({ type: "proof", id: task.id })}
-              onReact={react}
-              partnerName={otherInfo.name}
+              partnerName={otherName}
             />
           ))}
         </ul>

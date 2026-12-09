@@ -66,7 +66,9 @@ export default function CreateTaskModal({ onClose, className }) {
   }, [currentIndex, isDeleting, textArrayIndex, isActive])
 
   const handleSubmit = async(e) => {
-    e.preventDefault();
+    e.preventDefault()
+
+    onClose?.()
 
     if (!taskText.trim()) return;
 
@@ -76,13 +78,11 @@ export default function CreateTaskModal({ onClose, className }) {
         taskText: taskText.trim(),
         date,
         time,
-        status: "pending"
+        status: 'pending',
       })
     })
 
     if(response.ok){}
-
-    onClose?.();
   };
 
   const inputClass =
