@@ -1,26 +1,30 @@
 import { Check, Clock, ImageIcon, RotateCcw, SmilePlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import timeAgo from "../lib/timeAgo";
 
 const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️']
 
 function Reactions({ task, viewerIsOwner, partnerName }) {
   const [open, setOpen] = useState(false)
+  let prevEmoji = useRef(task.reaction || '')
   const [emoji, setEmoji] = useState(task.reaction || '')
 
   useEffect(()=>{
     const updateReaction = async() => {
-      if(!emoji.trim()) return
+      if(!emoji.trim() || emoji === prevEmoji.current) return
 
-      const response = await fetch('', {
+      const id = task.id
+      const response = await fetch('/api/reaction', {
         method: 'PATCH',
-        body: JSON.stringify(emoji)
+        body: JSON.stringify({id, emoji})
       })
 
       if(!response.ok){
         //reverse ui
-        setEmoji(prev=>prev)
+        setEmoji(prevEmoji.current)
       }
+
+      prevEmoji.current = emoji
     }
 
     updateReaction()
