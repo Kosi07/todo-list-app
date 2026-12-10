@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic'
-
 import Navigation from "@/components/Nav"
 import {auth} from '@/lib/auth'
 import { headers } from "next/headers"
