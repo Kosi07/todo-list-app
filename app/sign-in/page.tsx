@@ -1,8 +1,9 @@
 'use client'
 
 import { Suspense } from "react";
+import SignIn from '@/components/SignIn'
 
-const SignIn = () => {  
+const Page = () => {  
   return (
     <Suspense fallback={<div>Loading sign-in...</div>}>
       <SignIn />
@@ -10,4 +11,4 @@ const SignIn = () => {
   )
 }
 
-export default SignIn
+export default Page
