@@ -1,11 +1,11 @@
 'use client'
-export const dynamic = 'force-dynamic'
 
 import { signInWithGoogle } from "@/lib/auth-client"
 
 import Image from "next/image"
 import googleIcon from '@/public/google.png'
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react"
 
 const SignIn = () => {
   const searchParams = useSearchParams()
@@ -17,7 +17,7 @@ const SignIn = () => {
   }
   
   return (
-    <>    
+    <Suspense>    
      <div 
         className='flex justify-center gap-15 mx-4 mt-10 p-2 border border-gray-700/20 shadow-sm rounded-xl min-w-77.5'
       >
@@ -40,7 +40,7 @@ const SignIn = () => {
         </div>
 
       </div>
-    </>
+    </Suspense>
   )
 }
 
