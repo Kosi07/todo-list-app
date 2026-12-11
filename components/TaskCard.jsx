@@ -4,6 +4,35 @@ import timeAgo from "../lib/timeAgo";
 
 const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️']
 
+const formatDate = (date) => {
+  //date = '2026-12-16'
+  let formattedDate
+
+  const future = new Date(date)
+
+  const newFuture = future.setHours(0, 0, 0, 0)
+  const today = new Date().setHours(0, 0, 0, 0)
+
+  if(newFuture < today){
+    formattedDate = timeAgo(date)
+    return [formattedDate, date]
+  }
+
+  const difference = newFuture - today
+
+  const diffInSecs = difference/1000
+  if(diffInSecs <= 24 * 60 * 60){
+    formattedDate = 'Today'
+  }else if(diffInSecs <= 36 * 60 * 60){
+    formattedDate = 'Tomorrow'
+  }else if(diffInSecs <= 48 * 60 * 60){
+    formattedDate = 'Next Tomorrow'
+  }else {
+    formattedDate = future.toDateString().split('2')[0]
+  }
+  return [formattedDate, date]
+}
+
 function Reactions({ task, viewerIsOwner, partnerName }) {
   const [open, setOpen] = useState(false)
   let prevEmoji = useRef(task.reaction || '')
@@ -116,7 +145,7 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, partne
     ) : (
       <>
         {task.date && (
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Clock className="h-4 w-4" /> {task.date} {task.time}</p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted"><Clock className="h-4 w-4" /> <span>{formatDate(task.date)[0]}</span> {task.time}</p>
         )}
         {task.redo && (
           <p className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-clay">
