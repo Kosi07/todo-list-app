@@ -98,49 +98,52 @@ export async function PATCH(req: Request){
     const session = await auth.api.getSession({
         headers: await headers()
     })
-
-    try{
-        if(!session){
-            return Response.json(
-                { error: 'Not signed in' }, 
-                { status: 401 }
-            )
-        }
-
-        const {_id, taskStatus} = await req.json()
-
-        //Update taskStatus
-        if(taskStatus==='in-progress'){
-            await db.collection('tasks')
-                        .updateOne({_id: new ObjectId(_id)}, 
-                            { $set:{taskStatus: 'done'} }
-                        )
-        }
-        else if(taskStatus==='done'){
-            await db.collection('tasks')
-                        .updateOne({_id: new ObjectId(_id)}, 
-                            { $set:{taskStatus: 'in-progress'} }
-                        )
-        }
-        else{
-            return Response.json(
-                {error: 'Task was not updated in MongoDB'}
-            )
-        }
-
+    if(!session){
         return Response.json(
-            {
-                success: true,
-            }
+            { error: 'Not signed in' }, 
+            { status: 401 }
         )
     }
-    catch(err){
-        console.error('Error updating taskStatus', err)
-        return Response.json(
-            { error: 'Failed to update taskStatus of task' }, 
-            { status: 500 }
-        );
+
+    const request = await req.json()
+    const {command, id, img=null} = request
+
+    //Update taskStatus
+    if(command==='submit-proof-to-partner'){
+        if(img){
+            //save to cloudinary and return cloudinary url
+            await fetch('/api/uploadImg', {
+                method: 'POST', 
+                body: JSON.stringify(img)
+            })
+
+            await db.collection('tasks').updateOne(
+                {_id: new ObjectId(id)}, 
+                { $set:{status: 'done'} }
+            )
+
+            //save cloudinary url to db as proof
+            await console.log() 
+        }
     }
+    else if(command===''){
+        await db.collection('tasks')
+                    .updateOne({_id: new ObjectId(id)}, 
+                        { $set:{taskStatus: 'in-progress'} }
+                    )
+    }
+    else{
+        return Response.json(
+            {error: 'Task was not updated in MongoDB'},
+            {status: 403}
+        )
+    }
+
+    return Response.json(
+        {
+            success: true,
+        }
+    )
 }
 
 export async function DELETE(req: Request){

@@ -98,14 +98,14 @@ function SubmitSheet({ task, onClose, onSubmit }) {
     setFile(f); setPreview(URL.createObjectURL(f)); setError(false);
   };
   const submit = () => {
-    if (!file) return setError("Add a photo so Maya can see it’s done.");
+    if (!file) return setError("Add a photo so your partner can see it’s done.");
     onSubmit(task, preview);
   };
 
   return (
     <Sheet onClose={onClose} label="Submit proof">
       <div className="p-6 pt-7">
-        <p className="pr-10 text-sm text-muted">Show Maya it’s done</p>
+        <p className="pr-10 text-sm text-muted">Show your partner it’s done</p>
         <h2 className="mt-1 pr-10 font-display text-2xl font-bold leading-tight">{task.title}</h2>
 
         <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" onChange={pick} aria-label="Choose proof photo" />
@@ -225,10 +225,11 @@ export default function Main({urInfo, otherInfo}) {
   const allTasks = [...urTasks, ...partnerTasks]
   console.log('ALL TASKS!!', allTasks)
   const [tasks, setTasks] = useState(allTasks) 
+
   const [tab, setTab] = useState("you");
   const [sheet, setSheet] = useState(null); // { type: 'submit' | 'proof', id }
   const [toast, setToast] = useState(null)
-  const [toastKind, setToastKind] = useState()
+  const [toastKind, setToastKind] = useState() // success, error, info
   const [now, setNow] = useState(null)
   const [show, setShow] = useState(false)
 
@@ -244,12 +245,13 @@ export default function Main({urInfo, otherInfo}) {
     setToast(text)
     setToastKind(kind)
   }
-  const patch = (id, p) => setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, ...p } : t)));
+  const patch = (id, p) => setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, ...p } : t)))
 
   const pct = (id) => {
     const mine = tasks.filter((t) => t.owner === id);
     return Math.round((mine.filter((t) => t.status === "approved").length / mine.length) * 100);
-  };
+  }
+
   const open = (id) => tasks.filter((t) => t.owner === id && t.status !== "approved").length;
   const reviewCount = tasks.filter((t) => t.owner !== 'you' && t.status === 'done').length;
 
@@ -261,19 +263,38 @@ export default function Main({urInfo, otherInfo}) {
   const current = sheet && tasks.find((t) => t.id === sheet.id);
 
   const approve = (t) => {
-    patch(t.id, { status: "approved", redo: undefined })
+    patch(t.id, { status: 'approved', redo: undefined })
     setSheet(null);
-    say(t.owner === "you" ? `${PEOPLE[other("you")].name} approved “${t.title}”` : `Approved. ${PEOPLE[t.owner].name} will see it right away.`);
-  };
+    say(t.owner === "you" ? `Ur partner approved!` : `Approved. Your partner will see it right away.`);
+  }
+
   const redo = (t, reason) => {
-    patch(t.id, { status: "todo", proof: undefined, redo: reason, submittedAt: undefined });
+    patch(t.id, { status: 'pending', proof: undefined, redo: reason, submittedAt: undefined })
     setSheet(null);
-    say(t.owner === "you" ? `${PEOPLE.maya.name} asked for a redo` : `Sent back to ${PEOPLE[t.owner].name} for a redo`, "info");
-  };
-  const submit = (t, url) => {
-    patch(t.id, { status: "pending", proof: url, submittedAt: Date.now(), redo: undefined });
-    setSheet(null);
-    say(`Sent to ${PEOPLE[other(t.owner)].name} for approval`);
+    say(t.owner === "you" ? `Ur partner asked for a redo` : `Sent back to your partner for a redo`, "info");
+  }
+
+  const submit = async(t, url) => {
+    patch(t.id, { status: 'done', proof: url, submittedAt: Date.now(), redo: undefined })
+
+    setSheet(null)
+
+    //fetch api and store img
+    const response = await fetch('/api/tasks', {
+      method: 'PATCH',
+      body: JSON.stringify({command:'submit-proof-to-partner', id:t.id})
+    })
+    
+    if(!response.ok){
+      //revert UI
+      patch(t.id, { status: 'pending', proof: undefined, redo: undefined, submittedAt: undefined })
+
+      say('Error submitting', 'error')
+      return
+    }
+
+    say(`Sent for approval 👍`)
+    //refetch tasks or refresh page 
   };
 
   const options = {
