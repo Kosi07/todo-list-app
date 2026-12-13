@@ -51,9 +51,9 @@ function Reactions({ task, viewerIsOwner, partnerName }) {
       if(!response.ok){
         //reverse ui
         setEmoji(prevEmoji.current)
+      }else{
+        prevEmoji.current = emoji
       }
-
-      prevEmoji.current = emoji
     }
 
     updateReaction()
