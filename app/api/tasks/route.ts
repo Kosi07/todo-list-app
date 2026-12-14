@@ -106,27 +106,33 @@ export async function PATCH(req: Request){
     }
 
     const request = await req.json()
-    const {command, id, img=null} = request
+    const {command, id, imgFormData=null} = request
 
     //Update taskStatus
     if(command==='submit-proof-to-partner'){
-        if(img){
+        if(imgFormData){
             //save to cloudinary and return cloudinary url
-            await fetch('/api/uploadImg', {
+            const response = await fetch('/api/uploadImg', {
                 method: 'POST', 
-                body: JSON.stringify(img)
+                body: imgFormData
             })
 
-            await db.collection('tasks').updateOne(
-                {_id: new ObjectId(id)}, 
-                { $set:{status: 'done'} }
-            )
+            if(response.ok){
+                const cloudinaryUrl = await response.json()
 
-            //save cloudinary url to db as proof
-            await console.log() 
+                const result = await db.collection('tasks').updateOne(
+                    {_id: new ObjectId(id)}, 
+                    { $set:{status: 'done', proof: cloudinaryUrl} }
+                )
+
+                if(!result.acknowledged){
+                    return Response.json({status: 500})
+                }
+            }
         }
     }
-    else if(command===''){
+    else if(command==='redo'){
+        //
         await db.collection('tasks')
                     .updateOne({_id: new ObjectId(id)}, 
                         { $set:{taskStatus: 'in-progress'} }

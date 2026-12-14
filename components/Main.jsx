@@ -96,17 +96,22 @@ function SubmitSheet({ task, onClose, onSubmit }) {
     if (!f) return;
     if (!f.type.startsWith("image/")) return setError("That file isn’t a photo. Choose a JPG or PNG.");
     setFile(f); setPreview(URL.createObjectURL(f)); setError(false);
-  };
+
+    //DEL
+    console.log(f, 'e.target.files[0]')
+    console.log(URL.createObjectURL(f), 'URL.createObjectURL(f)')
+  }
+
   const submit = () => {
-    if (!file) return setError("Add a photo so your partner can see it’s done.");
-    onSubmit(task, preview);
+    if (!file) return setError("Add a photo so your partner can see it’s done.")
+    onSubmit(task, file, preview)
   };
 
   return (
     <Sheet onClose={onClose} label="Submit proof">
       <div className="p-6 pt-7">
         <p className="pr-10 text-sm text-muted">Show your partner it’s done</p>
-        <h2 className="mt-1 pr-10 font-display text-2xl font-bold leading-tight">{task.title}</h2>
+        <h2 className="mt-1 pr-10 font-display text-2xl font-bold leading-tight">{task.taskText}</h2>
 
         <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" onChange={pick} aria-label="Choose proof photo" />
         {preview ? (
@@ -274,15 +279,17 @@ export default function Main({urInfo, otherInfo}) {
     say(t.owner === "you" ? `Ur partner asked for a redo` : `Sent back to your partner for a redo`, "info");
   }
 
-  const submit = async(t, url) => {
+  const submit = async(t, file, url) => {
     patch(t.id, { status: 'done', proof: url, submittedAt: Date.now(), redo: undefined })
 
     setSheet(null)
 
     //fetch api and store img
+    const imgFormData = new FormData()
+    imgFormData.append('image', file)
     const response = await fetch('/api/tasks', {
       method: 'PATCH',
-      body: JSON.stringify({command:'submit-proof-to-partner', id:t.id})
+      body: JSON.stringify({command:'submit-proof-to-partner', id:t.id, img:imgFormData})
     })
     
     if(!response.ok){
@@ -294,6 +301,7 @@ export default function Main({urInfo, otherInfo}) {
     }
 
     say(`Sent for approval 👍`)
+
     //refetch tasks or refresh page 
   };
 
