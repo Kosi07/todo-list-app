@@ -8,6 +8,7 @@ import {
 import Toast from "./Toast";
 import CreateTaskModal from "./CreateTaskModal"
 import TaskCard from "./TaskCard";
+import Spinner from "./ui/Spinner";
 
 const accents =['#C4562F', '#6A50B0']
 
@@ -152,12 +153,13 @@ function SubmitSheet({ task, onClose, onSubmit }) {
   );
 }
 
-function ProofSheet({ task, viewerIsOwner, onClose, onApprove, onRedo, onSimulate }) {
-  const owner = PEOPLE[task.owner];
-  const reviewer = PEOPLE[other(task.owner)];
+function ProofSheet({ task, viewerIsOwner, you, other, onClose, onApprove, onRedo }) {
+  const owner = task.owner === 'you'? you : other
+  const reviewer = task.owner === 'you'? other : you
+
   const [asking, setAsking] = useState(false);
-  const [reason, setReason] = useState("");
-  const reviewing = task.status === "pending" && !viewerIsOwner;
+  const [reason, setReason] = useState('');
+  const reviewing = task.status === 'done' && !viewerIsOwner;
 
   const redoUI = (
     <div className="mt-5 space-y-3">
@@ -178,10 +180,10 @@ function ProofSheet({ task, viewerIsOwner, onClose, onApprove, onRedo, onSimulat
       <div className="p-6">
         <div className="flex items-center gap-2 text-xs font-medium text-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={owner.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />
+          <img src={owner.profilePic} alt='' className="h-6 w-6 rounded-full object-cover" />
           {viewerIsOwner ? "You" : owner.name} submitted this
         </div>
-        <h2 className="mt-2.5 font-display text-2xl font-bold leading-tight">{task.title}</h2>
+        <h2 className="mt-2.5 font-display text-2xl font-bold leading-tight">{task.taskText}</h2>
 
         {reviewing && !asking && (
           <>
@@ -196,23 +198,13 @@ function ProofSheet({ task, viewerIsOwner, onClose, onApprove, onRedo, onSimulat
         )}
         {reviewing && asking && redoUI}
 
-        {task.status === "pending" && viewerIsOwner && (
-          <>
-            <div className="mt-5 flex items-center justify-center gap-2.5 rounded-2xl bg-plum-soft px-4 py-3.5 text-sm font-semibold text-plum">
-              <Spinner className="h-5 w-5" /> {reviewer.name} needs to review this submission.
-            </div>
-            {/* Prototype helper: lets you see both sides of the flow without a second device. Remove in production. */}
-            <div className="mt-4 rounded-2xl border border-dashed border-line p-3 text-center">
-              <p className="mb-2 text-xs text-muted">Demo only: respond as {reviewer.name}</p>
-              <div className="flex gap-2">
-                <button onClick={() => onSimulate(task, false)} className="h-10 flex-1 rounded-xl border border-line text-sm font-semibold text-muted">Ask to redo</button>
-                <button onClick={() => onSimulate(task, true)} className="h-10 flex-1 rounded-xl bg-moss/10 text-sm font-semibold text-moss">Approve</button>
-              </div>
-            </div>
-          </>
+        {task.status === 'done' && viewerIsOwner && (
+          <div className="mt-5 flex items-center justify-center gap-2.5 rounded-2xl bg-plum-soft px-4 py-3.5 text-sm font-semibold text-plum">
+            <Spinner className="h-5 w-5" /> {reviewer.name} needs to review this submission.
+          </div>
         )}
 
-        {task.status === "approved" && (
+        {task.status === 'approved' && (
           <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-moss-soft px-4 py-3.5 text-sm font-semibold text-moss">
             <Check className="h-4 w-4" strokeWidth={3} /> This task was approved.
           </div>
@@ -239,6 +231,9 @@ export default function Main({urInfo, otherInfo}) {
   const [show, setShow] = useState(false)
 
   const otherName = otherInfo.name//.split(' ')[0]
+
+  const {tasks:T, ...you} = urInfo
+  const {tasks:OT, ...other} = otherInfo
 
   useEffect(() => {
     setNow(Date.now());
@@ -285,9 +280,23 @@ export default function Main({urInfo, otherInfo}) {
 
   const current = sheet && tasks.find((t) => t.id === sheet.id);
 
-  const approve = (t) => {
+  const approve = async(t) => {
     patch(t.id, { status: 'approved', redo: undefined })
-    setSheet(null);
+    setSheet(null)
+
+    //fetch
+    const response = await fetch('/api/tasks', {
+      method: 'PATCH',
+      body: JSON.stringify({command: 'approve', id:t.id})
+    })
+
+    if(!response.ok){
+      //reverse ui
+      patch(t.id, {status: 'pending', redo: undefined, submittedAt: undefined, proof: undefined})
+      say('Approval failed', 'error')
+      return
+    }
+
     say(t.owner === "you" ? `Ur partner approved!` : `Approved. Your partner will see it right away.`);
   }
 
@@ -299,7 +308,6 @@ export default function Main({urInfo, otherInfo}) {
 
   const submit = async(t, file, url) => {
     patch(t.id, { status: 'done', proof: url, submittedAt: Date.now(), redo: undefined })
-
     setSheet(null)
 
     const cloudinaryUrl = await saveToCloudinary(file)
@@ -386,7 +394,7 @@ export default function Main({urInfo, otherInfo}) {
 
         {tab !== "you" && reviewCount > 0 && (
           <p className="mt-3 rounded-2xl bg-plum-soft px-4 py-3 text-sm font-medium text-plum">
-            Maya is waiting on you. Open her photo to approve it or ask for a redo.
+            {otherName} is waiting on you. Open the photo to approve it or ask for a redo.
           </p>
         )}
 
@@ -408,9 +416,9 @@ export default function Main({urInfo, otherInfo}) {
       )}
       {current && sheet.type === "proof" && (
         <ProofSheet
+          you={you} other={other}
           task={current} viewerIsOwner={current.owner === "you"}
           onClose={() => setSheet(null)} onApprove={approve} onRedo={redo}
-          onSimulate={(t, ok) => (ok ? approve(t) : redo(t, "Can you retake that one?"))}
         />
       )}
 

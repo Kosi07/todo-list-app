@@ -111,6 +111,7 @@ export async function PATCH(req: Request){
 
     //Update taskStatus
     if(command==='submit-proof'){
+
         if(cloudinaryUrl){
 
             const result = await db.collection('tasks').updateOne(
@@ -123,6 +124,9 @@ export async function PATCH(req: Request){
             }else if(result.matchedCount === 0){
                 return Response.json({status: 404})
             }
+
+            return Response.json({success: true}, {status: 200})
+
         }else{
             return Response.json({error: 'Missing proof url'}, {status: 500})
         }
@@ -131,8 +135,22 @@ export async function PATCH(req: Request){
         //
         await db.collection('tasks')
                     .updateOne({_id: new ObjectId(id)}, 
-                        { $set:{taskStatus: 'in-progress'} }
+                        { $set:{status: 'pending'} }
                     )
+    }
+    else if(command==='approve'){
+
+        const result = await db.collection('tasks').updateOne({_id: new ObjectId(id)}, {
+            $set: {status: 'approved'}
+        })
+
+        if(!result.acknowledged){
+            return Response.json({status: 500})
+        }else if(result.matchedCount === 0){
+            return Response.json({status: 404})
+        }
+
+        return Response.json({success: true}, {status: 200})
     }
     else{
         return Response.json(
@@ -140,10 +158,6 @@ export async function PATCH(req: Request){
             {status: 403}
         )
     }
-
-    return Response.json(
-        {success: true}
-    )
 }
 
 export async function DELETE(req: Request){

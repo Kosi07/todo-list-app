@@ -38,7 +38,6 @@ const page = async() => {
   ]
 
   const notifs = await db.collection('notifications').aggregate(pipeline).toArray() 
-  console.log(notifs)
 
   const notifications = [...notifs]
 

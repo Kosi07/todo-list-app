@@ -1,6 +1,7 @@
 import { Check, Clock, ImageIcon, RotateCcw, SmilePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import timeAgo from "../lib/timeAgo";
+import Spinner from "./ui/Spinner";
 
 const EMOJIS = ["🔥", "👏", "💪", "❤️", '👍', '❗', '‼️']
 
@@ -72,10 +73,12 @@ function Reactions({ task, viewerIsOwner, partnerName }) {
       }
       {!viewerIsOwner && (
         <div className="relative">
-          <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Add reaction"
-            className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-muted hover:border-clay">
-            <SmilePlus className="h-4 w-4" />
-          </button>
+          {task.status !== 'approved' &&
+            <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Add reaction"
+              className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-muted hover:border-clay">
+              <SmilePlus className="h-4 w-4" />
+            </button>
+          }
           {open && (
             <div role="menu" className="absolute left-0 top-9 z-20 flex gap-1 rounded-full border border-line bg-card p-1.5 shadow-lg animate-sheet">
               {EMOJIS.map((e) => (
@@ -89,15 +92,6 @@ function Reactions({ task, viewerIsOwner, partnerName }) {
         </div>
       )}
     </div>
-  );
-}
-
-function Spinner({ className = "" }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`h-7 w-7 motion-safe:animate-spin text-plum ${className}`} fill="none" role="img" aria-label="Awaiting review">
-      <circle cx="12" cy="12" r="9.5" stroke="#DDD5F2" strokeWidth="2.5" />
-      <path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
   );
 }
 
