@@ -13,6 +13,8 @@ export async function POST(req: Request){
         const formData = await req.formData()
         const file = formData.get('image') as File
 
+        console.log(file, 'file from /api/uploadImg')
+
         //Convert the file to a format Cloudinary can use
         const bytes = await file.arrayBuffer()
         const buffer = Buffer.from(bytes)

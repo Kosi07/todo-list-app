@@ -66,23 +66,24 @@ export async function GET() {
             )
         }
 
-        const email = session.user.email
+        const urTasks = await db.collection('tasks').aggregate([
+            {
+                $match: {userId: new ObjectId(session.user.id)}
+            },
 
-        //Get Tasks
-        const tasks = await db.collection('tasks')
-                                .find({email: email}, 
+            {
+                $addFields: {
+                    id: {$toString: '$_id'},
+                    userId: {$toString: '$userId'}
+                }
+            },
 
-                                    { 
-                                        projection: { 
-                                                        _id: 1,
-                                                        taskText: 1,
-                                                        taskStatus: 1
-                                                    } 
-                                    }
-                                )
-                                .toArray();
+            {
+                $project: {_id:0}
+            },
+        ]).toArray()
         
-        return Response.json(tasks);
+        return Response.json(urTasks)
     }
     catch(err){
         console.error('Error fetching tasks from MongoDB', err)
@@ -106,29 +107,24 @@ export async function PATCH(req: Request){
     }
 
     const request = await req.json()
-    const {command, id, imgFormData=null} = request
+    const {command, id, cloudinaryUrl} = request
 
     //Update taskStatus
-    if(command==='submit-proof-to-partner'){
-        if(imgFormData){
-            //save to cloudinary and return cloudinary url
-            const response = await fetch('/api/uploadImg', {
-                method: 'POST', 
-                body: imgFormData
-            })
+    if(command==='submit-proof'){
+        if(cloudinaryUrl){
 
-            if(response.ok){
-                const cloudinaryUrl = await response.json()
+            const result = await db.collection('tasks').updateOne(
+                {_id: new ObjectId(id)}, 
+                { $set:{status: 'done', proof: cloudinaryUrl, submittedAt: new Date()} }
+            )
 
-                const result = await db.collection('tasks').updateOne(
-                    {_id: new ObjectId(id)}, 
-                    { $set:{status: 'done', proof: cloudinaryUrl} }
-                )
-
-                if(!result.acknowledged){
-                    return Response.json({status: 500})
-                }
+            if(!result.acknowledged){
+                return Response.json({status: 500})
+            }else if(result.matchedCount === 0){
+                return Response.json({status: 404})
             }
+        }else{
+            return Response.json({error: 'Missing proof url'}, {status: 500})
         }
     }
     else if(command==='redo'){
@@ -146,9 +142,7 @@ export async function PATCH(req: Request){
     }
 
     return Response.json(
-        {
-            success: true,
-        }
+        {success: true}
     )
 }
 

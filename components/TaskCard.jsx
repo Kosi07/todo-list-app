@@ -135,7 +135,7 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, partne
           {needsMyReview ? "Needs your review" : `Waiting for ${reviewer}’s approval`}
         </p>
         <p className="text-xs text-muted">
-          Submitted {task.submittedAt ? timeAgo(task.submittedAt) : `${task.minsAgo} min ago`}
+          Submitted {task.submittedAt && timeAgo(task.submittedAt)}
         </p>
       </>
     ) : task.status === "approved" ? (

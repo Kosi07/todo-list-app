@@ -21,7 +21,7 @@ const texts = [
   '',
 ]
 
-export default function CreateTaskModal({ onClose, className }) {
+export default function CreateTaskModal({ onClose, className, setTasks }) {
   const [taskText, setTitle] = useState("")
   const [date, setDate] = useState("");
   const [time, setTime] = useState("18:00")
@@ -82,8 +82,14 @@ export default function CreateTaskModal({ onClose, className }) {
       })
     })
 
-    if(response.ok){}
-  };
+    if(response.ok){
+      //refetch tasks and setTasks
+      const data = await fetch('/api/tasks')
+      const urTasks = await data.json()
+      const tasks = urTasks.map(task => ({owner: 'you', ...task}))
+      setTasks(prev=> [...prev.filter(t => t.owner!=='you'), ...tasks] )
+    }
+  }
 
   const inputClass =
     "w-full rounded-xl border border-[#e8e7df] bg-white px-3 py-3 text-[13px] text-[#35372f] outline-none transition placeholder:text-[#b3b2aa] focus:border-[#7b9b73]";

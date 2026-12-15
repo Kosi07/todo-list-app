@@ -228,7 +228,7 @@ export default function Main({urInfo, otherInfo}) {
   const urTasks = urInfo.tasks.map(task => ({owner: 'you', ...task}))
   const partnerTasks = otherInfo.tasks.map(task => ({owner: otherInfo.name, ...task}))
   const allTasks = [...urTasks, ...partnerTasks]
-  console.log('ALL TASKS!!', allTasks)
+  //console.log('ALL TASKS!!', allTasks)
   const [tasks, setTasks] = useState(allTasks) 
 
   const [tab, setTab] = useState("you");
@@ -246,10 +246,28 @@ export default function Main({urInfo, otherInfo}) {
     return () => clearInterval(t);
   }, []);
 
+  const saveToCloudinary = async(img) => {
+    const imgFormData = new FormData()
+    imgFormData.append('image', img)
+
+    const response = await fetch('/api/uploadImg', {
+      method: 'POST', 
+      body: imgFormData
+    })
+
+    if(response.ok){
+      const cloudinaryUrl = await response.json()      
+      return cloudinaryUrl
+    }else{
+      return null
+    }
+  }
+
   const say = (text, kind = "success") => {
     setToast(text)
     setToastKind(kind)
   }
+
   const patch = (id, p) => setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, ...p } : t)))
 
   const pct = (id) => {
@@ -284,12 +302,11 @@ export default function Main({urInfo, otherInfo}) {
 
     setSheet(null)
 
-    //fetch api and store img
-    const imgFormData = new FormData()
-    imgFormData.append('image', file)
+    const cloudinaryUrl = await saveToCloudinary(file)
+
     const response = await fetch('/api/tasks', {
       method: 'PATCH',
-      body: JSON.stringify({command:'submit-proof-to-partner', id:t.id, img:imgFormData})
+      body: JSON.stringify({command:'submit-proof', id:t.id, cloudinaryUrl})
     })
     
     if(!response.ok){
@@ -398,7 +415,7 @@ export default function Main({urInfo, otherInfo}) {
       )}
 
       {show &&
-        <Sheet onClose={()=>setShow(false)}><CreateTaskModal onClose={()=>setShow(false)} /></Sheet>
+        <Sheet onClose={()=>setShow(false)}><CreateTaskModal onClose={()=>setShow(false)} setTasks={setTasks} /></Sheet>
       }
       
       {toast && 
