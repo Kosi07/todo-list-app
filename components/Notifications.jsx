@@ -123,7 +123,7 @@ const Notifications = ({notifications}) => {
         {notifications.length > 0 && <button onClick={onReadAll} className="pb-1.5 text-sm font-semibold text-plum hover:underline">Mark all read</button>}
       </div>
 
-        {notifications?
+        {notifications && notifications.length>0?
         <>
           <div className='mt-5 mb-10'>
             <ul className=' mt-6 p-2 bg-white/40 rounded-4xl space-y-4'>
@@ -168,7 +168,7 @@ const Notifications = ({notifications}) => {
         <div className='text-black/50 font-bold w-full text-center'>Nothing to see here</div>
         }
 
-        <div className='text-xs text-black/50 mt-6 mb-10 font-bold w-full text-center'>You're all caught up.</div>
+        <div className='text-xs text-black/50 mt-20 mb-10 font-bold w-full text-center'>You're all caught up.</div>
 
         {toast && 
           <Toast toast={toast} setToast={setToast} iconColor={toastKind === 'success' && 'text-green-500'} icon={toastKind === 'error'? TriangleAlert : toastKind === "info" ? Info : Check} />
