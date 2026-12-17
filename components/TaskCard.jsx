@@ -144,7 +144,7 @@ export default function TaskCard({ task, viewerIsOwner, onToggle, onOpen, partne
         {task.redo && (
           <p className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-clay">
             <RotateCcw className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>{reviewer} asked for a redo{task.redo !== true ? `: “${task.redo}”` : ""}</span>
+            <span>{viewerIsOwner? reviewer : 'you'} asked for a redo{task.redo !== true ? `: “${task.redo}”` : ""}</span>
           </p>
         )}
         {!viewerIsOwner && <p className="mt-1 text-xs text-muted">Still to do</p>}

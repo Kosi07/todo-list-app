@@ -1,4 +1,6 @@
 import { auth } from "@/lib/auth"
+import { success } from "better-auth"
+import { error } from "console"
 import { MongoClient, ObjectId } from "mongodb"
 import { headers } from "next/headers"
 
@@ -133,10 +135,24 @@ export async function PATCH(req: Request){
     }
     else if(command==='redo'){
         
-        const response = await db.collection('tasks')
-                    .updateOne({_id: new ObjectId(id)}, 
-                        { $set:{status: 'pending', proof: null, submittedAt: null} }
-                    )
+        if(redo){
+            const result = await db.collection('tasks')
+                .updateOne({_id: new ObjectId(id)}, 
+                    { $set:{status: 'pending', redo: redo , proof: null, submittedAt: null} }
+            )
+
+            if(!result.acknowledged){
+                return Response.json({error: 'Redo command failed'}, {status: 500})
+            }
+
+            if(result.matchedCount === 0){
+                return Response.json({error: 'No task found'}, {status: 404})
+            }
+
+            return Response.json({success: true})
+        }else{
+            return Response.json({error: 'No redo reason provided'}, {status: 400})
+        }
     }
     else if(command==='approve'){
 
