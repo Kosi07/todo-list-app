@@ -1,8 +1,10 @@
 'use client'
 
 import {signOut} from '@/lib/client-side-auth-client'
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 const SignOutBtn = ({className}) => {
+  const router = useRouter()
+  
   return (
   <button
     onClick={() => {

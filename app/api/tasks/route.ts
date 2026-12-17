@@ -107,7 +107,7 @@ export async function PATCH(req: Request){
     }
 
     const request = await req.json()
-    const {command, id, cloudinaryUrl} = request
+    const {command, id, cloudinaryUrl, redo} = request
 
     //Update taskStatus
     if(command==='submit-proof'){
@@ -132,10 +132,10 @@ export async function PATCH(req: Request){
         }
     }
     else if(command==='redo'){
-        //
-        await db.collection('tasks')
+        
+        const response = await db.collection('tasks')
                     .updateOne({_id: new ObjectId(id)}, 
-                        { $set:{status: 'pending'} }
+                        { $set:{status: 'pending', proof: null, submittedAt: null} }
                     )
     }
     else if(command==='approve'){

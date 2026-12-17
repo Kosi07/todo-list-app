@@ -9,6 +9,7 @@ import Toast from "./Toast";
 import CreateTaskModal from "./CreateTaskModal"
 import TaskCard from "./TaskCard";
 import Spinner from "./ui/Spinner";
+import { useRouter } from "next/navigation";
 
 const accents =['#C4562F', '#6A50B0']
 
@@ -217,10 +218,12 @@ function ProofSheet({ task, viewerIsOwner, you, other, onClose, onApprove, onRed
 /* ───────────── app ───────────── */
 
 export default function Main({urInfo, otherInfo}) {  
+  const router = useRouter()
+
   const urTasks = urInfo.tasks.map(task => ({owner: 'you', ...task}))
   const partnerTasks = otherInfo.tasks.map(task => ({owner: otherInfo.name, ...task}))
   const allTasks = [...urTasks, ...partnerTasks]
-  //console.log('ALL TASKS!!', allTasks)
+
   const [tasks, setTasks] = useState(allTasks) 
 
   const [tab, setTab] = useState("you");
@@ -239,11 +242,22 @@ export default function Main({urInfo, otherInfo}) {
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(t);
-  }, []);
+  }, [])
 
-  const saveToCloudinary = async(img) => {
+  //Trying to synchronize data with state
+  useEffect(()=>{
+    const urTasks = urInfo.tasks.map(task => ({owner: 'you', ...task}))
+    const partnerTasks = otherInfo.tasks.map(task => ({owner: otherInfo.name, ...task}))
+    const allTasks = [...urTasks, ...partnerTasks]
+
+    setTasks(allTasks) 
+
+  }, [urInfo, otherInfo])
+
+  const saveToCloudinary = async(img, taskId) => {
     const imgFormData = new FormData()
     imgFormData.append('image', img)
+    imgFormData.append('taskId', taskId)
 
     const response = await fetch('/api/uploadImg', {
       method: 'POST', 
@@ -300,17 +314,32 @@ export default function Main({urInfo, otherInfo}) {
     say(t.owner === "you" ? `Ur partner approved!` : `Approved. Your partner will see it right away.`);
   }
 
-  const redo = (t, reason) => {
-    patch(t.id, { status: 'pending', proof: undefined, redo: reason, submittedAt: undefined })
-    setSheet(null);
-    say(t.owner === "you" ? `Ur partner asked for a redo` : `Sent back to your partner for a redo`, "info");
+  const redo = async(t, reason) => {
+    //patch(t.id, { status: 'pending', proof: undefined, redo: reason, submittedAt: undefined })
+    setSheet(null)
+
+    //fetch
+    const response = await fetch('/api/tasks', {
+      method: 'PATCH',
+      body: JSON.stringify({command:'redo', id:t.id, redo:reason})
+    })
+
+    if(!response.ok){
+      //reverse ui
+      //patch(t.id, { status: 'done', proof: undefined, redo: undefined, submittedAt: undefined }) 
+      say('Redo response failed', 'error')
+      return
+    }
+
+    router.refresh()
+    //Notify other person of redo
   }
 
   const submit = async(t, file, url) => {
     patch(t.id, { status: 'done', proof: url, submittedAt: Date.now(), redo: undefined })
     setSheet(null)
 
-    const cloudinaryUrl = await saveToCloudinary(file)
+    const cloudinaryUrl = await saveToCloudinary(file, t.id)
 
     const response = await fetch('/api/tasks', {
       method: 'PATCH',
@@ -367,7 +396,7 @@ export default function Main({urInfo, otherInfo}) {
           const badge = id === otherName && reviewCount > 0;
           return (
             <button
-              key={id} role="tab" aria-selected={active} aria-controls="task-panel" id={`tab-${id}`}
+              key={id} role="tab" id={`tab-${id}`}
               onClick={() => setTab(id)}
               className={`flex h-12 items-center justify-center gap-2.5 rounded-2xl font-display font-semibold transition ${active ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}
             >

@@ -1,4 +1,8 @@
+import { auth } from '@/lib/auth'
 import {v2 as cloudinary} from 'cloudinary'
+import { headers } from 'next/headers'
+import { db } from '../tasks/route'
+import { ObjectId } from 'mongodb'
 
 // Configure Cloudinary with your credentials
 cloudinary.config({
@@ -9,8 +13,24 @@ cloudinary.config({
 
 export async function POST(req: Request){
     try{
-        //Get the image from the form data
+        const session = await auth.api.getSession({
+            headers: await headers()
+        })
+
+        if(!session){
+            return Response.json({staus: 401})
+        }
+
         const formData = await req.formData()
+
+        const taskId = formData.get('taskId') as string
+        const data = await db.collection('tasks').findOne({_id: new ObjectId(taskId)}, {projection: {userId:1, _id:0}})
+        const userId = data?.userId
+        if(!userId.equals(new ObjectId(session.user.id))){
+            return Response.json({status: 401})
+        }
+        
+        //Get the image from the form data
         const file = formData.get('image') as File
 
         console.log(file, 'file from /api/uploadImg')
@@ -28,6 +48,7 @@ export async function POST(req: Request){
         const cloudinaryUrl = result.url
         return Response.json(cloudinaryUrl)
     }catch(err){
+        console.error(err)
         return Response.json({error: err}, {status: 500})
     }
 }
