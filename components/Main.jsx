@@ -315,7 +315,6 @@ export default function Main({urInfo, otherInfo}) {
   }
 
   const redo = async(t, reason) => {
-    //patch(t.id, { status: 'pending', proof: undefined, redo: reason, submittedAt: undefined })
     setSheet(null)
 
     //fetch
@@ -324,9 +323,7 @@ export default function Main({urInfo, otherInfo}) {
       body: JSON.stringify({command:'redo', id:t.id, redo:reason})
     })
 
-    if(!response.ok){
-      //reverse ui
-      //patch(t.id, { status: 'done', proof: undefined, redo: undefined, submittedAt: undefined }) 
+    if(!response.ok){ 
       say('Redo response failed', 'error')
       return
     }
