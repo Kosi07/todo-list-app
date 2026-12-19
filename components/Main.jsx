@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "@/lib/images";
 import {
   Check, CheckCheck, ImagePlus, Camera, X, Flame, TriangleAlert, Info,
+  PlusCircle,
 } from "lucide-react";
 import Toast from "./Toast";
 import CreateTaskModal from "./CreateTaskModal"
@@ -414,7 +415,7 @@ export default function Main({urInfo, otherInfo}) {
         <div className="flex items-end justify-between">
           <p className="pb-1 text-sm text-muted">{list.length} total</p>
           {tab==='you' && 
-            <button title='Add a new task?' className='text-2xl hover:cursor-pointer hover:font-bold hover:scale-120 duration-400 ease-out' onClick={()=>setShow(true)}>+</button>
+            <button title='Add a new task?' className='text-2xl hover:cursor-pointer hover:font-bold hover:scale-120 duration-400 ease-out' onClick={()=>setShow(true)}><PlusCircle /></button>
           }
         </div>
 
