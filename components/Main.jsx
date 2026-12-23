@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IMAGES } from "@/lib/images";
 import {
   Check, CheckCheck, ImagePlus, Camera, X, Flame, TriangleAlert, Info,
   PlusCircle,
