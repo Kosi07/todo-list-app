@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Tackl',
     short_name: 'Tackl',
-    description: 'A Progressive Web App built with Next.js',
+    description: 'An app for making you accountable',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
