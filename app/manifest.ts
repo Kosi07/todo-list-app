@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Tackl',
     short_name: 'Tackl',
     description: 'An app for making you accountable',
-    start_url: '/',
+    start_url: '/home',
     display: 'standalone',
     background_color: '#ffffff',
     theme_color: '#000000',
